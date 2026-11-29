@@ -1,154 +1,323 @@
+<p align="center">
+  <img src="docs/assets/readme-hero.jpg" alt="Vshu — The AI-native developer workspace" width="100%" />
+</p>
+
 <h1 align="center">
-  <img src="resources/build/icon.png" alt="Vshu" width="64" valign="middle" /> Vshu
+  <img src="docs/assets/droid-logo.svg" height="32" alt="" />
+  &nbsp;Vshu
 </h1>
 
 <p align="center">
-  <a href="https://vshu.dev"><img src="https://img.shields.io/badge/Website-vshu.dev-black?style=flat-square" alt="Website: vshu.dev" /></a>
-  <a href="https://github.com/vishu6213/vshu/releases/latest"><img src="https://img.shields.io/github/v/release/vishu6213/vshu?style=flat-square&color=black&label=release" alt="Latest release" /></a>
-  <a href="https://github.com/vishu6213/vshu/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/vishu6213/vshu/ci.yml?branch=master&style=flat-square&label=CI" alt="CI status" /></a>
-  <img src="https://img.shields.io/badge/License-MIT-black?style=flat-square" alt="License: MIT" />
-  <img src="https://img.shields.io/badge/Platform-Windows-black?style=flat-square" alt="Platform: Windows" />
+  <strong>The AI-native workspace for developers. Parallel agents. Git worktrees. Terminal. Browser. All in one.</strong>
 </p>
 
 <p align="center">
-  <strong>An IDE for running many AI coding agents in parallel.</strong><br/>
-  Run Claude Code, Codex, OpenCode and other agents side by side, each in its own Git worktree,
-  with a built-in terminal, browser, diff review and a true-black interface.<br/>
-  <a href="https://vshu.dev">Website (vshu.dev)</a> · <a href="https://github.com/vishu6213/vshu/releases/latest">Download Latest Release</a>
+  <a href="https://vshu.dev"><img src="https://img.shields.io/badge/vshu.dev-000000?style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0xMiAyQzYuNDggMiAyIDYuNDggMiAxMnM0LjQ4IDEwIDEwIDEwIDEwLTQuNDggMTAtMTBTMTcuNTIgMiAxMiAyem0tMiAxNWwtNS01IDEuNDEtMS40MUwxMCAxNC4xN2w3LjU5LTcuNTlMMTkgOGwtOSA5eiIvPjwvc3ZnPg==&logoColor=white&label=website" alt="Website" /></a>
+  <a href="https://github.com/vishu6213/vshu/releases/latest"><img src="https://img.shields.io/github/v/release/vishu6213/vshu?style=for-the-badge&color=000000&logo=github&logoColor=white&label=download" alt="Download" /></a>
+  <a href="https://github.com/vishu6213/vshu/actions"><img src="https://img.shields.io/github/actions/workflow/status/vishu6213/vshu/ci.yml?style=for-the-badge&branch=master&color=000000&logo=githubactions&logoColor=white&label=CI" alt="CI" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/vishu6213/vshu?style=for-the-badge&color=000000&logoColor=white&label=license" alt="License" /></a>
+  <img src="https://img.shields.io/badge/platform-windows-000000?style=for-the-badge&logo=windows&logoColor=white" alt="Platform" />
 </p>
+
+<br/>
+
+<p align="center">
+  <img src="docs/assets/readme-feature-showcase.gif" alt="Vshu feature showcase" width="100%" />
+</p>
+
+<br/>
 
 ---
 
-## What is Vshu?
+## ⚡ What is Vshu?
 
-Vshu is a desktop IDE (Electron + TypeScript) built around parallel, agentic software
-development. Instead of juggling branches in a single checkout, Vshu gives every task its own
-isolated **Git worktree**, lets you run multiple AI coding agents side by side, and brings
-chat, terminals, a built-in browser, and unified diff review together in a single window.
+**Vshu** is a next-generation AI-native developer workspace — an Electron app that puts **parallel AI agents**, **Git worktrees**, a **PTY terminal**, a **built-in browser**, and **mobile companion** all under one roof.
 
-## Features
+Stop context-switching. Run multiple agents on independent branches simultaneously, review AI diffs inline, drag files directly into agent chats, and control everything from your phone.
 
-- **Parallel AI Agents.** Dispatch Claude Code, Codex, OpenCode, and other CLI agents across
-  separate worktrees simultaneously, with live status tracking in the sidebar.
-- **Worktree-First Git.** Create, switch, and clean up worktrees effortlessly; review agent
-  changes as unified diffs, leave inline annotations, commit, or open pull requests.
-- **Chat & Full Terminal.** Interact with agents in a structured chat view or drop directly
-  into an interactive PTY terminal without losing context.
-- **Built-in Browser.** Preview local web apps, inspect DOM elements, capture screenshots, and
-  let agents interact with pages directly inside the IDE.
-- **Remote Hosts & WSL.** Connect to SSH servers and WSL distributions seamlessly, working on
-  remote repositories as if they were local.
-- **Workspace Hooks (`vshu.yaml`).** Automate per-repository environment setup, bootstrap
-  scripts, and teardown hooks when worktrees are created.
-- **Plugins & Themes.** Extend Vshu with custom themes, language packs, and tools.
-- **True-Black OLED UI.** A pure-black (`#000000`) high-contrast monochrome interface designed
-  for long coding sessions.
-- **One-Click In-App Updates.** New releases download and install directly from Settings (see
-  [Updates](#updates)).
+<br/>
 
-## Screenshots
+---
+
+## 🚀 Features
+
+<br/>
+
+### Parallel Worktrees — Multiple Agents, One Screen
 
 <p align="center">
-  <img src="docs/assets/screenshots/vshu-workspace.png" alt="Vshu workspace" width="820" />
+  <img src="docs/assets/readme-features/parallel-worktrees.poster.jpg" alt="Parallel Worktrees" width="100%" />
 </p>
+
+> Run **multiple AI agents** on separate Git worktrees simultaneously. Each agent gets its own branch, context, and terminal — zero interference.
+
+<br/>
+
+### Chat or Terminal — Your Choice
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/assets/readme-features/chat-or-terminal.poster.jpg" alt="Chat or Terminal" width="100%" />
+    </td>
+    <td width="50%">
+      <img src="docs/assets/readme-features/split-anything.poster.jpg" alt="Split Anything" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Chat or Terminal</strong><br/><sub>Switch between AI chat and PTY terminal instantly. Same workspace, same context.</sub></td>
+    <td align="center"><strong>Split Anything</strong><br/><sub>Split panels infinitely — chat, terminal, browser, diffs side by side.</sub></td>
+  </tr>
+</table>
+
+<br/>
+
+### AI Diff Review — Annotate Right in the Editor
+
 <p align="center">
-  <img src="docs/assets/screenshots/vshu-settings-agents.png" alt="Agent settings" width="820" />
+  <img src="docs/assets/readme-features/annotate-ai-diffs.poster.jpg" alt="Annotate AI Diffs" width="100%" />
 </p>
 
-## Download
+> Review AI-generated changes with inline annotations. Accept, reject, or comment on individual hunks without leaving Vshu.
 
-Get the latest Windows installer, `Vshu-<version>-windows-setup.exe`, from [**vshu.dev**](https://vshu.dev) or [**GitHub Releases**](https://github.com/vishu6213/vshu/releases/latest).
+<br/>
 
-The installer is per-user: it installs to `%LOCALAPPDATA%\Programs\vshu`, needs no
-administrator rights, and adds Start menu and desktop shortcuts.
+### Git Integration — Native, Not Bolted On
 
-> **Windows SmartScreen.** Vshu builds are not code-signed yet, so the first time you run
-> the installer Windows may show "Windows protected your PC". Click **More info**, then
-> **Run anyway**. Updates installed from inside Vshu do not show this prompt.
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/assets/readme-features/git-integration.poster.jpg" alt="Git Integration" width="100%" />
+    </td>
+    <td width="50%">
+      <img src="docs/assets/readme-features/github-linear-tasks.poster.jpg" alt="GitHub & Linear Tasks" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Git Integration</strong><br/><sub>Branches, commits, diffs, stashes — all accessible without leaving your flow.</sub></td>
+    <td align="center"><strong>GitHub & Linear</strong><br/><sub>Pull requests, issues, and tasks surfaced directly in your workspace.</sub></td>
+  </tr>
+</table>
 
-## Updates
+<br/>
 
-Vshu updates itself from this repository's GitHub Releases:
+### Orchestration — Agents Coordinating Agents
 
-1. Vshu checks for a newer release when it starts and about once a day after that. You can
-   also click **Check for updates** in **Settings > General** (or use the app menu).
-2. It reads the newest release's `latest.yml` (the version, installer name and SHA-512).
-   The repository is public, so no account or token is needed.
-3. Vshu downloads the installer (only the changed blocks when it can, using the
-   `.blockmap`), verifies its SHA-512, and offers **Restart to Update**.
-4. The installer runs silently in the per-user install folder and relaunches Vshu.
+<p align="center">
+  <img src="docs/assets/readme-features/orchestration.poster.jpg" alt="Agent Orchestration" width="100%" />
+</p>
 
-Because the builds are unsigned, no publisher name is configured, so Vshu does not require
-an Authenticode signature on updates; the SHA-512 in `latest.yml` still protects the download.
-Draft releases are invisible to the updater until they are published. Maintainers: see
-[RELEASING.md](RELEASING.md).
+> Spawn a coordinator agent that delegates subtasks to worker agents. Build complex multi-step workflows that run autonomously.
 
-## Building from source (Windows)
+<br/>
 
-Prerequisites:
+### Plugins, Bots & Design Mode
 
-- [Node.js](https://nodejs.org/) 24 and Git
-- pnpm: `corepack enable pnpm` (the version is pinned by `packageManager`)
-- Optional: Visual Studio 2022 Build Tools with "Desktop development with C++". Without it,
-  `pnpm run ensure:electron-runtime` downloads prebuilt, checksum-pinned native addons
-  instead of compiling them. Rust is not needed for the installer.
+<table>
+  <tr>
+    <td width="33%">
+      <img src="docs/assets/readme-features/plugins.poster.jpg" alt="Plugins" width="100%" />
+      <p align="center"><strong>Plugins</strong><br/><sub>Extend Vshu with skills, MCP servers, and tools from the marketplace.</sub></p>
+    </td>
+    <td width="33%">
+      <img src="docs/assets/readme-features/bots.poster.jpg" alt="Bots" width="100%" />
+      <p align="center"><strong>Bots</strong><br/><sub>Automated agents that handle PR reviews, releases, security, and more.</sub></p>
+    </td>
+    <td width="33%">
+      <img src="docs/assets/readme-features/design-mode.poster.jpg" alt="Design Mode" width="100%" />
+      <p align="center"><strong>Design Mode</strong><br/><sub>Visual UI builder powered by AI — Figma-to-code without leaving your IDE.</sub></p>
+    </td>
+  </tr>
+</table>
+
+<br/>
+
+### Remote & WSL Support
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/assets/readme-features/remote.poster.jpg" alt="Remote Support" width="100%" />
+    </td>
+    <td width="50%">
+      <img src="docs/assets/readme-features/vshu-cli.poster.jpg" alt="Vshu CLI" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Remote & WSL</strong><br/><sub>Connect to any remote server or WSL environment. Your agents work everywhere.</sub></td>
+    <td align="center"><strong>Vshu CLI</strong><br/><sub>Control Vshu from your terminal. Automate, script, and integrate with CI.</sub></td>
+  </tr>
+</table>
+
+<br/>
+
+### Drag Files to Agents
+
+<p align="center">
+  <img src="docs/assets/readme-features/drag-files-to-agents.poster.jpg" alt="Drag Files to Agents" width="80%" />
+</p>
+
+> Drop files, images, and folders directly into the agent chat. No copy-pasting paths.
+
+<br/>
+
+### Mobile Companion App
+
+<p align="center">
+  <img src="docs/assets/feature-wall/mobile-companion-app-showcase.gif" alt="Mobile Companion App" width="80%" />
+</p>
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/assets/readme-features/mobile-companion.poster.jpg" alt="Mobile Companion" width="100%" />
+    </td>
+    <td width="50%">
+      <img src="docs/assets/feature-wall/mobile-companion-app-showcase.jpg" alt="Mobile Companion Screenshot" width="100%" />
+    </td>
+  </tr>
+</table>
+
+> Control your desktop Vshu from your phone. Trigger agents, review changes, and monitor builds — anywhere, any time.
+
+<br/>
+
+---
+
+## 📥 Download
+
+<p align="center">
+  <a href="https://github.com/vishu6213/vshu/releases/latest">
+    <img src="docs/assets/readme-downloads.svg" alt="Download Vshu" width="300" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/vishu6213/vshu/releases/latest">
+    <img src="https://img.shields.io/github/v/release/vishu6213/vshu?style=for-the-badge&color=000000&logo=windows&logoColor=white&label=Download%20for%20Windows" alt="Download for Windows" height="40" />
+  </a>
+</p>
+
+> **Windows** — Download `Vshu-x.x.x-windows-setup.exe` from the [latest release](https://github.com/vishu6213/vshu/releases/latest) and run the installer.
+
+<br/>
+
+---
+
+## 🔄 Automatic Updates
+
+Vshu updates itself automatically in the background. When a new version is available, you'll see an update prompt inside the app. No manual reinstall needed.
+
+You can also trigger a manual update check from **Settings → General**.
+
+<br/>
+
+---
+
+## 🛠 Build from Source
 
 ```bash
+# Prerequisites: Node.js 20+, pnpm 9+, Git
+
+# 1. Clone
 git clone https://github.com/vishu6213/vshu.git
 cd vshu
+
+# 2. Install dependencies
 pnpm install
-pnpm dev                 # run in development mode
+
+# 3. Run in dev mode
+pnpm dev
+
+# 4. Build installer (Windows)
+pnpm build:win
 ```
 
-Build the installer:
+<br/>
 
-```bash
-pnpm run build:cli
-pnpm run build:electron-vite
-pnpm run ensure:electron-runtime
-pnpm package:vshu        # dist/Vshu/Vshu.exe and Vshu_Installer/Vshu-<version>-windows-setup.exe
-```
+---
 
-`pnpm package:vshu` uses `config/electron-builder.simple.cjs` and also writes `latest.yml`
-and the installer `.blockmap` to `dist/`. `pnpm release:build` runs a clean full build from
-scratch. `config/electron-builder.config.cjs` contains the full multi-platform release
-configuration (signing, macOS, Linux).
-
-## Useful Commands
+## 💻 Useful Commands
 
 | Command              | Description                                      |
-| :------------------- | :----------------------------------------------- |
+| -------------------- | ------------------------------------------------ |
 | `pnpm dev`           | Start Vshu in development mode                   |
-| `pnpm typecheck`     | Run TypeScript typechecking across all targets   |
-| `pnpm test`          | Run the test suite                               |
-| `pnpm lint`          | Run linting and static checks                    |
-| `pnpm format`        | Format files with `oxfmt`                        |
-| `pnpm package:vshu`  | Build the Windows portable app & setup installer |
-| `pnpm release:build` | Clean build and package release artifacts        |
+| `pnpm build:win`     | Build Windows installer                          |
+| `pnpm check:changed` | Run lint, typecheck, and tests for changed files |
+| `pnpm tc:node`       | TypeScript check (Node)                          |
+| `pnpm tc:web`        | TypeScript check (Web/Renderer)                  |
 
-## Vshu CLI
+<br/>
 
-Vshu includes a built-in `vshu` CLI (`out/cli/index.js`) for automating workspaces, terminals,
-agents, and the embedded browser from scripts or agent sessions:
+---
 
-- `vshu status` — inspect running workspaces, agents, and host status
-- `vshu worktree` — create, list, and manage Git worktrees
-- `vshu terminal` — open, read, and send input to IDE terminals
-- `vshu browser` — open URLs, inspect pages, and capture screenshots
+## ⌨️ Vshu CLI
 
-You can also launch Vshu on Windows using [launch-vshu.bat](launch-vshu.bat) or
-[launch-vshu.vbs](launch-vshu.vbs) (silent launcher).
+Control Vshu from the command line:
 
-## Project Structure
+```bash
+# Open a folder in Vshu
+vshu .
 
-- `src/main/` — Electron main process, worktree management, PTYs, and daemon/host services
-- `src/renderer/` — React UI, editor/diff views, chat, terminal, and browser panes
-- `src/cli/` — `vshu` CLI commands and runtime client
-- `src/shared/` — Shared types, RPC contracts, and workspace configuration (`vshu.yaml`)
-- `mobile/` — Companion mobile web shell
-- `native/` — Native addons for PTY, security, and OS integration
-- `resources/` — App icons, bundled themes, plugins, and skill assets
+# Open a specific file
+vshu path/to/file.ts
 
-## License
+# Run with a specific worktree
+vshu --worktree my-feature
+```
 
-Vshu is open-source software licensed under the [MIT License](LICENSE).
+> The `vshu` CLI is added to your PATH automatically during installation.
+
+<br/>
+
+---
+
+## 📁 Project Structure
+
+```
+vshu/
+├── src/
+│   ├── main/           # Electron main process
+│   ├── renderer/       # React UI (Vite)
+│   │   └── src/
+│   │       ├── components/   # UI components
+│   │       ├── assets/       # Styles, fonts
+│   │       └── pages/        # App pages
+│   └── shared/         # Shared types & utilities
+├── docs/               # Documentation & assets
+│   └── assets/         # README images, GIFs, screenshots
+├── config/             # Build configuration
+└── .github/            # CI/CD workflows
+```
+
+<br/>
+
+---
+
+## ⭐ Star History
+
+<p align="center">
+  <a href="https://github.com/vishu6213/vshu/stargazers">
+    <img src="docs/assets/star-history.png" alt="Star History" width="80%" />
+  </a>
+</p>
+
+<br/>
+
+---
+
+## 📄 License
+
+MIT © [vishu6213](https://github.com/vishu6213)
+
+---
+
+<p align="center">
+  <a href="https://vshu.dev"><strong>vshu.dev</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/vishu6213/vshu/releases">Releases</a> &nbsp;·&nbsp;
+  <a href="https://github.com/vishu6213/vshu/issues">Issues</a>
+</p>
+
+<p align="center">
+  <sub>Built with ❤️ for developers who move fast</sub>
+</p>
