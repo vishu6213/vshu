@@ -78,27 +78,7 @@
       <p>Preview your local dev server inside Vshu, pick live DOM elements visually, and prompt agents to style or fix them immediately.</p>
     </td>
   </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>Drag Files &amp; Context to Agents</h3>
-      <img src="docs/assets/readme-features/drag-files-to-agents.webp" alt="Drag files and context to agents demo" width="100%" />
-      <p>Drag files from the workspace explorer or reference them with <code>@</code> right inside the agent composer.</p>
-    </td>
-    <td width="50%" valign="top">
-      <h3>GitHub &amp; Linear Task Hub</h3>
-      <img src="docs/assets/readme-features/github-linear-tasks.webp" alt="GitHub and Linear tasks demo" width="100%" />
-      <p>Browse issues and tasks from GitHub and Linear inside Vshu and spin up an isolated agent worktree for any ticket in seconds.</p>
-    </td>
-  </tr>
 </table>
-
-<div align="center">
-
-### 60 FPS Settings, Mobile Pairing &amp; Obsidian Liquid Glass Themes
-
-<img src="docs/assets/readme-features/vshu-settings-themes.webp" alt="Vshu Settings, Mobile Pairing & Plugins Showcase" width="840" />
-
-</div>
 
 ---
 
@@ -116,33 +96,18 @@
 
 ## Screenshots
 
-<details open>
-<summary><strong>Explore High-Resolution Vshu Screenshots</strong></summary>
-
-<br />
-
-<p align="center">
-  <strong>Obsidian Liquid Glass Landing</strong><br />
-  <img src="docs/assets/screenshots/vshu-landing-hero.png" alt="Vshu Obsidian Liquid Glass landing screen" width="860" />
-</p>
-
-<p align="center">
-  <strong>Parallel Agent Chat Workspace</strong><br />
-  <img src="docs/assets/screenshots/vshu-workspace.png" alt="Vshu agent chat workspace" width="860" />
-</p>
-
-<p align="center">
-  <strong>Live Source Control &amp; Diff Review</strong><br />
-  <img src="docs/assets/screenshots/vshu-workspace-live.png" alt="Vshu workspace with live Source Control diff" width="860" />
-</p>
-
-<p align="center">
-  <strong>Agent Preferences (Chat vs Terminal) &amp; Bundled Plugins</strong><br />
-  <img src="docs/assets/screenshots/vshu-settings-agents.png" alt="Vshu agent settings" width="49%" />
-  <img src="docs/assets/screenshots/vshu-plugins-marketplace.png" alt="Vshu installed theme plugins" width="49%" />
-</p>
-
-</details>
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <strong>Obsidian Liquid Glass Launchpad</strong><br /><br />
+      <img src="docs/assets/screenshots/vshu-landing-hero.png" alt="Vshu Obsidian Liquid Glass landing screen" width="100%" />
+    </td>
+    <td width="50%" align="center">
+      <strong>Bundled Themes &amp; Plugins</strong><br /><br />
+      <img src="docs/assets/screenshots/vshu-plugins-marketplace.png" alt="Vshu bundled themes and plugins" width="100%" />
+    </td>
+  </tr>
+</table>
 
 ---
 
