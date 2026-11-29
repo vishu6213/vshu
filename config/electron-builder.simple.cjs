@@ -56,6 +56,35 @@ module.exports = {
       to: 'bin',
       filter: ['**/*']
     },
+    ...(existsSync(resolve(__dirname, '../native/windows-cli-launcher/.build/vshu.exe'))
+      ? [{ from: 'native/windows-cli-launcher/.build/vshu.exe', to: 'bin/vshu.exe' }]
+      : []),
+    ...(existsSync(
+      resolve(__dirname, '../native/windows-cli-launcher/.build/vshu-administrator-restart.exe')
+    )
+      ? [
+          {
+            from: 'native/windows-cli-launcher/.build/vshu-administrator-restart.exe',
+            to: 'bin/vshu-administrator-restart.exe'
+          }
+        ]
+      : []),
+    ...(existsSync(resolve(__dirname, '../native/windows-agent-hook/.build/vshu-agent-hook.exe'))
+      ? [
+          {
+            from: 'native/windows-agent-hook/.build/vshu-agent-hook.exe',
+            to: 'bin/vshu-agent-hook.exe'
+          }
+        ]
+      : []),
+    ...(existsSync(resolve(__dirname, '../native/journal-file-lock/.build/journal-file-lock.exe'))
+      ? [
+          {
+            from: 'native/journal-file-lock/.build/journal-file-lock.exe',
+            to: 'bin/journal-file-lock.exe'
+          }
+        ]
+      : []),
     // Embedded-browser automation (`vshu browser ...`): main resolves the driver at
     // <resourcesPath>/agent-browser-win32-x64.exe, and the driver finds its version-matched
     // command catalog via the nearest skills/ above it. Mirrors config/electron-builder.config.cjs.

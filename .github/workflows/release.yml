@@ -49,6 +49,11 @@ jobs:
           node-version: 24
           cache: pnpm
 
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
       - name: Check the tag matches package.json
         shell: bash
         run: |
@@ -63,6 +68,12 @@ jobs:
 
       - name: Install mobile dependencies
         run: pnpm -C mobile install --no-frozen-lockfile
+
+      - name: Build native Windows Rust & C helpers
+        run: |
+          node config/scripts/native-build/windows/build-windows-cli-launcher.mjs --arch x64
+          node config/scripts/native-build/windows/build-windows-agent-hook.mjs --arch x64
+          node config/scripts/native-build/build-journal-file-lock.mjs
 
       # Builds the CLI and app bundles, rebuilds native addons for Electron (MSVC is on the
       # runner), and packages the NSIS installer with config/electron-builder.simple.cjs.
