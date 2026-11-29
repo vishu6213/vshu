@@ -28,7 +28,7 @@
 
 <br />
 
-<img src="docs/assets/vshu-hero-showcase.webp" alt="Vshu Live Tour — Obsidian Liquid Glass UI, Workspaces, Source Control, Settings & Plugins" width="900" />
+<img src="docs/assets/vshu-hero-showcase.gif" alt="Vshu Live Tour — Obsidian Liquid Glass UI, Workspaces, Source Control, Settings & Plugins" width="900" />
 
 <br />
 <sub><i>Live interactive tour of Vshu on Windows — Obsidian Liquid Glass landing, worktree diffs, 60 FPS settings & bundled theme plugins.</i></sub>
