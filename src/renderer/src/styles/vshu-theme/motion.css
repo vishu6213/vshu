@@ -1,7 +1,9 @@
 /*
- * Live GPU-composited Liquid Glass motion across ALL themes.
- * Strictly animates transform & opacity (plus fast short hover micro-interactions) so frame times
- * remain silky-smooth under Windows Electron compositing without triggering layout or paint.
+ * Motion across ALL themes. Rules of the road (the app must stay smooth over long sessions):
+ * - keyframes animate transform/opacity only; transitions are 120-200ms;
+ * - nothing loops forever unless it marks live work (an active agent turn), and every loop
+ *   lives under prefers-reduced-motion: no-preference and is off with Reduce visual effects;
+ * - no will-change outside the ambient backdrop.
  */
 @keyframes vshu-rise-in {
   from {
@@ -58,22 +60,11 @@
   }
 }
 
-@keyframes vshu-breathe {
-  0%,
-  100% {
-    opacity: 0.84;
+@keyframes vshu-fade-in {
+  from {
+    opacity: 0;
   }
-  50% {
-    opacity: 1;
-  }
-}
-
-@keyframes vshu-caustic-glow {
-  0%,
-  100% {
-    opacity: 0.65;
-  }
-  50% {
+  to {
     opacity: 1;
   }
 }
@@ -95,7 +86,7 @@
     }
 
     & [data-contextual-tour-target='sidebar-navigation'] button > svg:first-child {
-      transition: transform 200ms var(--vshu-ease-spring);
+      transition: transform var(--vshu-dur) var(--vshu-ease-spring);
     }
 
     & [data-contextual-tour-target='sidebar-navigation'] button:hover > svg:first-child {
@@ -112,16 +103,21 @@
 
     & .bg-\(--bots-onboarding-card\),
     & [data-setup-script-prompt-layer] > div {
-      animation: vshu-rise-in 380ms var(--vshu-ease-out) both;
+      animation: vshu-rise-in 200ms var(--vshu-ease-out) both;
     }
 
     & .bg-tab-active-indicator {
       transform-origin: 50% 50%;
-      animation: vshu-indicator-in 320ms var(--vshu-ease-out) both;
+      animation: vshu-indicator-in 200ms var(--vshu-ease-out) both;
+    }
+
+    & [data-contextual-tour-target='sidebar-navigation'] button:not(:disabled):active,
+    & .settings-view-shell > aside button:not(:disabled):active {
+      transform: scale(0.98);
     }
 
     & .titlebar-logo {
-      transition: transform 240ms var(--vshu-ease-spring);
+      transition: transform var(--vshu-dur) var(--vshu-ease-spring);
     }
 
     & .titlebar-logo:hover {
@@ -153,7 +149,6 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      will-change: transform;
       background: linear-gradient(
         100deg,
         transparent 30%,
@@ -170,23 +165,14 @@
       border-radius: inherit;
       border: 1px solid var(--unread);
       pointer-events: none;
-      animation: vshu-ping 2.4s var(--vshu-ease-out) infinite;
+      /* A few pulses to catch the eye, then rest: a sidebar full of unread cards must not keep
+         the compositor ticking forever. */
+      animation: vshu-ping 2.4s var(--vshu-ease-out) 3 forwards;
     }
 
-    /* Subtle living liquid glow on active tab capsule underline & active workspace accent rail. */
-    & [data-testid='sortable-tab'][data-active='true'] .bg-tab-active-indicator,
+    /* Active tab bar and workspace rail settle in once; no idle looping glow. */
     & [data-worktree-card-surface][data-worktree-card-active='primary']::before {
-      animation:
-        vshu-indicator-in 320ms var(--vshu-ease-out) both,
-        vshu-caustic-glow 4.2s ease-in-out infinite;
-    }
-
-    & [data-worktree-card-surface][data-worktree-card-active='primary']::before {
-      animation: vshu-caustic-glow 4.2s ease-in-out infinite;
-    }
-
-    & .titlebar-logo {
-      animation: vshu-breathe 5.5s ease-in-out infinite;
+      animation: vshu-fade-in 200ms var(--vshu-ease-out) both;
     }
   }
 }

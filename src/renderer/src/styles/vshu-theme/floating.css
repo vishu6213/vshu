@@ -1,7 +1,9 @@
 /*
- * Floating glass: dialogs, menus, popovers, and toasts frost what sits behind them using
- * optimized GPU blur radii (14-16px instead of 28-40px) so overlays open cleanly without Windows
- * compositor stalls. Security dialogs (.plugin-security-chrome) retain their hardened chrome.
+ * Floating layers: dialogs, menus, popovers and toasts.
+ * Performance: only the modal dialog (one large, static, short-lived shell) keeps a backdrop
+ * blur, capped at 12px. Menus, popovers, selects and toasts open often, can stack, and frequently
+ * sit over a live terminal canvas, so they use a near-opaque surface instead of re-blurring it
+ * every frame. Security dialogs (.plugin-security-chrome) retain their hardened chrome.
  */
 :root:not([data-window-material]) {
   & [data-slot='dialog-content']:not(.plugin-security-chrome, .plugin-security-chrome *) {
@@ -12,19 +14,18 @@
       0 0;
     background-repeat: no-repeat;
     border-color: var(--vshu-hairline-strong);
-    backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(12px);
     box-shadow:
-      inset 0 1px 0 color-mix(in srgb, var(--foreground) 10%, transparent),
-      0 0 0 1px rgb(0 0 0 / 0.55),
-      0 26px 70px -22px rgb(0 0 0 / 0.88),
-      0 0 50px -28px var(--vshu-accent-glow);
+      inset 0 1px 0 color-mix(in srgb, var(--foreground) 8%, transparent),
+      0 0 0 1px rgb(0 0 0 / 0.6),
+      0 28px 64px -24px rgb(0 0 0 / 0.9);
   }
 
   & [data-slot='dialog-overlay'] {
     background-image: radial-gradient(
       120% 90% at 50% 40%,
-      rgb(16 20 28 / 0.34) 0%,
-      rgb(0 0 0 / 0.56) 100%
+      rgb(0 0 0 / 0.42) 0%,
+      rgb(0 0 0 / 0.68) 100%
     );
   }
 
@@ -38,7 +39,7 @@
       [data-slot='select-content'],
       [data-slot='hover-card-content']
     ):not(.plugin-security-chrome, .plugin-security-chrome *) {
-    background-color: var(--floating-surface);
+    background-color: color-mix(in srgb, var(--popover) 97%, transparent);
     background-image: var(--vshu-specular), var(--vshu-glass-fill);
     background-size: var(--vshu-specular-size), auto;
     background-position:
@@ -46,15 +47,16 @@
       0 0;
     background-repeat: no-repeat;
     border-color: var(--vshu-hairline-strong);
-    backdrop-filter: blur(14px) saturate(140%);
+    /* Overrides the primitives' backdrop-blur-2xl (40px) utility. */
+    backdrop-filter: none;
     box-shadow:
-      inset 0 1px 0 color-mix(in srgb, var(--foreground) 9%, transparent),
-      0 0 0 1px rgb(0 0 0 / 0.45),
-      0 18px 44px -14px rgb(0 0 0 / 0.85);
+      inset 0 1px 0 color-mix(in srgb, var(--foreground) 7%, transparent),
+      0 0 0 1px rgb(0 0 0 / 0.5),
+      0 16px 36px -14px rgb(0 0 0 / 0.85);
   }
 
   & [data-sonner-toast] {
-    background-color: var(--floating-surface);
+    background-color: color-mix(in srgb, var(--popover) 97%, transparent);
     background-image: var(--vshu-specular), var(--vshu-glass-fill);
     background-size: var(--vshu-specular-size), auto;
     background-position:
@@ -62,23 +64,29 @@
       0 0;
     background-repeat: no-repeat;
     border-color: var(--vshu-hairline-strong);
-    backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: none;
     box-shadow:
-      inset 0 1px 0 color-mix(in srgb, var(--foreground) 9%, transparent),
-      0 16px 40px -12px rgb(0 0 0 / 0.85);
+      inset 0 1px 0 color-mix(in srgb, var(--foreground) 7%, transparent),
+      0 14px 32px -12px rgb(0 0 0 / 0.85);
   }
 }
 
-:root[data-reduce-effects]:not([data-window-material])
-  :is(
-    [data-slot='popover-content'],
-    [data-slot='dropdown-menu-content'],
-    [data-slot='dropdown-menu-sub-content'],
-    [data-slot='context-menu-content'],
-    [data-slot='context-menu-sub-content'],
-    [data-slot='select-content'],
-    [data-slot='hover-card-content'],
-    [data-sonner-toast]
-  ):not(.plugin-security-chrome, .plugin-security-chrome *) {
-  background-color: var(--popover);
+:root[data-reduce-effects]:not([data-window-material]) {
+  & [data-slot='dialog-content']:not(.plugin-security-chrome, .plugin-security-chrome *) {
+    backdrop-filter: none;
+  }
+
+  &
+    :is(
+      [data-slot='popover-content'],
+      [data-slot='dropdown-menu-content'],
+      [data-slot='dropdown-menu-sub-content'],
+      [data-slot='context-menu-content'],
+      [data-slot='context-menu-sub-content'],
+      [data-slot='select-content'],
+      [data-slot='hover-card-content'],
+      [data-sonner-toast]
+    ):not(.plugin-security-chrome, .plugin-security-chrome *) {
+    background-color: var(--popover);
+  }
 }

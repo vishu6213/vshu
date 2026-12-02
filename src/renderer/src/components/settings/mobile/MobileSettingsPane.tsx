@@ -41,12 +41,17 @@ export function MobileSettingsPane(): React.JSX.Element {
         margin: 2,
         width: 144
       })
-    ]).then(([ios, android]) => {
-      if (!cancelled) {
-        setIosQr(ios)
-        setAndroidQr(android)
-      }
-    })
+    ])
+      .then(([ios, android]) => {
+        if (!cancelled) {
+          setIosQr(ios)
+          setAndroidQr(android)
+        }
+      })
+      .catch((error: unknown) => {
+        // Why: QR is optional chrome; a failed encode must not surface as an unhandled rejection.
+        console.warn('[mobile-settings] download QR generation failed', error)
+      })
     return () => {
       cancelled = true
     }

@@ -103,10 +103,16 @@ export function startAmbientMotion(
 
   const tick = (timestamp: number): void => {
     frameHandle = null
-    if (!canAnimate()) {
+    if (disposed) {
       return
     }
+    // Why: rAF fires at display rate (60-144Hz) but we paint at AMBIENT_FPS. Run the full
+    // canAnimate() check (which calls getComputedStyle and can force a style flush) only on
+    // frames that actually paint, not on every vsync.
     if (timestamp - lastPaint >= frameInterval) {
+      if (!canAnimate()) {
+        return
+      }
       lastPaint = timestamp
       paint()
     }
@@ -136,7 +142,9 @@ export function startAmbientMotion(
   const effectsObserver = typeof MutationObserver === 'function' ? new MutationObserver(sync) : null
   effectsObserver?.observe(doc.documentElement, {
     attributes: true,
-    attributeFilter: [...PAUSE_ROOT_ATTRIBUTES]
+    // Why 'class': ambient.css only displays the layer under :root.dark/.light, and the theme class
+    // can land after mount; without it the drift stays frozen until the next focus change.
+    attributeFilter: [...PAUSE_ROOT_ATTRIBUTES, 'class']
   })
 
   return () => {

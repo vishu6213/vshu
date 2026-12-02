@@ -16,7 +16,7 @@
 
   & .titlebar-logo {
     opacity: 0.96;
-    filter: drop-shadow(0 0 7px var(--vshu-accent-glow));
+    filter: drop-shadow(0 0 6px var(--vshu-accent-glow));
   }
 
   /* Left column: workspaces sidebar and its sticky project headers (fast translucent scrim, zero blur lag). */
@@ -40,10 +40,10 @@
     background-image:
       var(--vshu-specular),
       linear-gradient(
-        105deg,
-        color-mix(in srgb, var(--vshu-accent) 12%, transparent) 0%,
-        rgb(255 255 255 / 0.035) 58%,
-        rgb(255 255 255 / 0.014) 100%
+        100deg,
+        color-mix(in srgb, var(--vshu-accent) 8%, transparent) 0%,
+        color-mix(in srgb, var(--foreground) 4%, transparent) 45%,
+        color-mix(in srgb, var(--foreground) 2.5%, transparent) 100%
       );
     background-size: var(--vshu-specular-size), auto;
     background-position:
@@ -53,8 +53,7 @@
     border-color: var(--vshu-hairline-strong);
     box-shadow:
       var(--vshu-highlight),
-      0 10px 26px -14px rgb(0 0 0 / 0.88),
-      0 0 20px -14px var(--vshu-accent-glow);
+      0 6px 16px -10px rgb(0 0 0 / 0.9);
   }
 
   /* Right column: explorer, source control and auxiliary panels. */
@@ -121,7 +120,7 @@
     border-color: var(--vshu-hairline-strong);
     caret-color: var(--vshu-silver-hi);
     box-shadow: var(--vshu-glass-shadow);
-    transition: border-color 150ms ease;
+    transition: border-color var(--vshu-dur) ease;
   }
 
   & .native-chat-composer-card:focus-within {

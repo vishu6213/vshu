@@ -18,6 +18,7 @@ import {
   type NativeChatAlignEdge
 } from './use-native-chat-viewport-align'
 import { useNativeChatRetiredMeasurements } from './use-native-chat-retired-measurements'
+import { observeScrollMarginSources } from './observe-scroll-margin-sources'
 
 /** Overscan by row because chat rows vary widely in height and rendering cost. */
 export const NATIVE_CHAT_WINDOW_OVERSCAN = 6
@@ -184,9 +185,7 @@ export function useNativeChatTranscriptWindow({
     if (typeof ResizeObserver === 'undefined') {
       return
     }
-    const observer = new ResizeObserver(readScrollMargin)
-    observer.observe(container)
-    return () => observer.disconnect()
+    return observeScrollMarginSources(container, readScrollMargin)
   }, [readScrollMargin, scrollRef])
 
   useNativeChatRetiredMeasurements({ itemKeys, scrollRef, virtualizer })

@@ -16,16 +16,17 @@
   overflow: hidden;
   pointer-events: none;
   contain: strict;
+  /* Carbon: pure black with one restrained accent bloom over the title seam. */
   background:
     radial-gradient(
-      120% 85% at 50% 0%,
-      color-mix(in srgb, var(--vshu-accent, #a9bedc) 15%, transparent) 0%,
-      transparent 58%
+      70% 46% at 50% -8%,
+      color-mix(in srgb, var(--vshu-accent, #6fe3cc) 9%, transparent) 0%,
+      transparent 70%
     ),
     radial-gradient(
-      140% 110% at 50% 115%,
-      color-mix(in srgb, var(--card, #06080e) 76%, transparent) 0%,
-      transparent 55%
+      120% 90% at 50% 110%,
+      color-mix(in srgb, var(--card, #0b0b0d) 70%, transparent) 0%,
+      transparent 60%
     ),
     var(--background, #000000);
 }
@@ -64,8 +65,8 @@
   margin: -40vmax 0 0 -24vmax;
   background: radial-gradient(
     closest-side,
-    color-mix(in srgb, var(--vshu-silver-hi, #dce6f7) 26%, transparent),
-    color-mix(in srgb, var(--vshu-accent, #7c90b6) 11%, transparent) 46%,
+    color-mix(in srgb, var(--vshu-silver-hi, #f5f5f7) 12%, transparent),
+    color-mix(in srgb, var(--vshu-accent, #6fe3cc) 5%, transparent) 46%,
     transparent 100%
   );
 }
@@ -77,8 +78,8 @@
   margin: 20vh 0 0 48vw;
   background: radial-gradient(
     closest-side,
-    color-mix(in srgb, var(--vshu-accent, #5a72aa) 22%, transparent),
-    color-mix(in srgb, var(--vshu-accent, #3c4c7c) 8%, transparent) 52%,
+    color-mix(in srgb, var(--vshu-accent, #6fe3cc) 10%, transparent),
+    color-mix(in srgb, var(--vshu-accent, #6fe3cc) 3%, transparent) 52%,
     transparent 100%
   );
 }
@@ -90,29 +91,34 @@
   margin: 54vh 0 0 -16vmax;
   background: radial-gradient(
     closest-side,
-    color-mix(in srgb, var(--vshu-silver, #9288ce) 18%, transparent),
-    color-mix(in srgb, var(--vshu-accent, #646096) 7%, transparent) 52%,
+    color-mix(in srgb, var(--vshu-silver, #c9c9cf) 8%, transparent),
+    color-mix(in srgb, var(--vshu-silver, #c9c9cf) 3%, transparent) 52%,
     transparent 100%
   );
 }
 
-/* Brushed liquid-chrome sheen sweeping smoothly behind the islands. */
+/*
+ * Brushed sheen drifting behind the islands. Sized to 70% of the viewport and unrotated (the
+ * angle lives in the gradient) so its composited texture is ~6x smaller than the old rotated
+ * 200% x 200% slab. Orbs and sheen keep will-change: JS moves them at 12fps and without their own
+ * layers every step would repaint full-viewport gradients.
+ */
 .vshu-ambient__sheen {
   position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
+  top: 0;
+  left: 15%;
+  width: 70%;
+  height: 100%;
   will-change: transform;
   backface-visibility: hidden;
-  transform: translate3d(var(--vshu-sheen-x, 0px), 0, 0) rotate(-18deg);
+  transform: translate3d(var(--vshu-sheen-x, 0px), 0, 0);
   background: linear-gradient(
-    90deg,
-    transparent 36%,
-    rgb(220 230 245 / 0.024) 45%,
-    rgb(245 248 255 / 0.055) 50%,
-    rgb(220 230 245 / 0.024) 55%,
-    transparent 64%
+    105deg,
+    transparent 34%,
+    rgb(255 255 255 / 0.018) 45%,
+    rgb(255 255 255 / 0.04) 50%,
+    rgb(255 255 255 / 0.018) 55%,
+    transparent 66%
   );
 }
 
@@ -124,7 +130,7 @@
 .vshu-ambient__grain {
   position: absolute;
   inset: 0;
-  background: radial-gradient(135% 105% at 50% 40%, transparent 56%, rgb(0 0 0 / 0.42) 100%);
+  background: radial-gradient(135% 105% at 50% 40%, transparent 54%, rgb(0 0 0 / 0.55) 100%);
 }
 
 :root.light .vshu-ambient__grain {

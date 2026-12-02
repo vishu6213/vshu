@@ -37,44 +37,29 @@
   & .settings-view-shell > aside button {
     padding-inline: 16px 12px;
     transition:
-      background-color 140ms ease,
-      color 140ms ease,
-      transform 140ms var(--vshu-ease-out);
+      background-color var(--vshu-dur-fast) ease,
+      color var(--vshu-dur-fast) ease,
+      transform var(--vshu-dur-fast) var(--vshu-ease-out);
   }
 
   & .settings-view-shell > aside button:not([data-current='true']):hover {
-    background-image: linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--vshu-accent) 12%, transparent),
-      color-mix(in srgb, var(--foreground) 2.5%, transparent)
-    );
+    background-color: color-mix(in srgb, var(--foreground) 5%, transparent);
     box-shadow: inset 0 0 0 1px var(--vshu-hairline);
   }
 
   & .settings-view-shell > aside button[data-current='true'] {
-    background-color: color-mix(
-      in srgb,
-      var(--card) 75%,
-      color-mix(in srgb, var(--vshu-accent) 16%, transparent)
+    background-color: color-mix(in srgb, var(--card) 70%, var(--secondary));
+    background-image: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--vshu-accent) 9%, transparent) 0%,
+      color-mix(in srgb, var(--foreground) 3%, transparent) 55%,
+      color-mix(in srgb, var(--foreground) 2%, transparent) 100%
     );
-    background-image:
-      linear-gradient(
-        180deg,
-        color-mix(in srgb, var(--foreground) 12%, transparent) 0%,
-        color-mix(in srgb, var(--vshu-accent) 6%, transparent) 60%,
-        transparent
-      ),
-      radial-gradient(
-        60% 140% at 0% 50%,
-        color-mix(in srgb, var(--vshu-accent) 22%, transparent),
-        transparent 70%
-      );
     color: var(--vshu-silver-hi);
     box-shadow:
-      inset 0 0 0 1px color-mix(in srgb, var(--vshu-silver) 26%, transparent),
-      inset 0 1px 0 color-mix(in srgb, var(--foreground) 12%, transparent),
-      0 6px 18px -10px rgb(0 0 0 / 0.85),
-      0 0 18px -8px var(--vshu-accent-glow);
+      inset 0 0 0 1px var(--vshu-hairline-strong),
+      inset 0 1px 0 color-mix(in srgb, var(--foreground) 8%, transparent),
+      0 4px 12px -8px rgb(0 0 0 / 0.9);
   }
 
   & .settings-view-shell > aside button[aria-current='page']::before {
@@ -98,7 +83,12 @@
   }
 
   & [data-settings-group-card] {
-    border-radius: 16px;
+    border-radius: 14px;
+    border-color: var(--vshu-hairline);
+    transition: border-color var(--vshu-dur) ease;
+  }
+
+  & [data-settings-group-card]:hover {
     border-color: var(--vshu-hairline-strong);
   }
 }

@@ -58,3 +58,44 @@
     );
   }
 }
+
+/* Keyboard focus: a crisp accent outline (outline, not box-shadow, so it never fights a
+ * component's own shadows and costs no blur paint). */
+:root:not([data-window-material]) {
+  &
+    :is(
+      [data-testid='sortable-tab'],
+      [data-contextual-tour-target='sidebar-navigation'] button,
+      .settings-view-shell > aside button,
+      [data-vshu-status-bar] :is(button, [role='button']),
+      [data-worktree-card-surface]
+    ):focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--vshu-accent) 75%, transparent);
+    outline-offset: 1px;
+  }
+
+  /* Rounded capsule scrollbar thumbs that sit inside the track padding. */
+  & :is(.scrollbar-sleek, [data-vshu-scrollbars='sleek'] *)::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+  }
+
+  & :is(.scrollbar-sleek, [data-vshu-scrollbars='sleek'] *)::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in srgb, var(--foreground) 30%, transparent);
+  }
+
+  & ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  /* Performance: sticky headers and grid rows re-blur on every scroll frame. Their fills are
+   * already 90%+ opaque, so drop the blur pass there. */
+  &
+    :is(.sticky, [role='row'], [role='columnheader']):is(
+      .backdrop-blur,
+      .backdrop-blur-xs,
+      .backdrop-blur-sm,
+      .backdrop-blur-md
+    ) {
+    backdrop-filter: none;
+  }
+}
