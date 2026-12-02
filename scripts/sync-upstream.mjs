@@ -253,7 +253,12 @@ function rebrandedTree(repoRoot, upstreamSha) {
     return git(['write-tree'], worktree).out
   } finally {
     git(['worktree', 'remove', '--force', worktree], repoRoot, { allowFail: true })
-    fs.rmSync(tmpParent, { recursive: true, force: true })
+    try {
+      fs.rmSync(tmpParent, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 })
+    } catch (error) {
+      // Why: on Windows a scanner can still hold a handle; a leftover temp dir must not fail the sync.
+      console.warn(`Could not remove ${tmpParent}: ${error.message}`)
+    }
     git(['worktree', 'prune'], repoRoot, { allowFail: true })
   }
 }
