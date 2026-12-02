@@ -1,0 +1,50 @@
+services:
+  - type: web
+    name: vshu-relay
+    runtime: docker
+    plan: free
+    rootDir: cloud
+    dockerfilePath: apps/relay/Dockerfile
+    healthCheckPath: /healthz
+    customDomains:
+      - relay.vshu.dev
+    envVars:
+      - key: PORT
+        value: '8080'
+      - key: VSHU_RELAY_ROLE
+        value: combined
+      - key: VSHU_RELAY_PUBLIC_URL
+        value: https://relay.vshu.dev
+      - key: VSHU_RELAY_CELL_URL
+        value: https://relay.vshu.dev
+      - key: VSHU_RELAY_AUTH_ISSUER
+        value: https://login.vshu.dev
+      - key: VSHU_RELAY_JWKS_URL
+        value: https://login.vshu.dev/.well-known/jwks.json
+      - key: VSHU_RELAY_ADMIN_AUDIENCE
+        value: https://relay.vshu.dev
+      - key: VSHU_RELAY_DEPLOY_SERVICE_ACCOUNT
+        value: admin@vshu.dev
+      - key: VSHU_RELAY_ASSIGNMENT_SIGNING_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+
+  - type: web
+    name: vshu-push
+    runtime: docker
+    plan: free
+    rootDir: cloud
+    dockerfilePath: apps/push/Dockerfile
+    healthCheckPath: /healthz
+    customDomains:
+      - push.vshu.dev
+    envVars:
+      - key: PORT
+        value: '8080'
+      - key: VSHU_PUSH_PUBLIC_URL
+        value: https://push.vshu.dev
+      - key: VSHU_PUSH_DATABASE_URL
+        sync: false
+      - key: VSHU_PUSH_FCM_PROJECT_ID
+        sync: false
