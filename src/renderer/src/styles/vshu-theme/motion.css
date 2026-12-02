@@ -1,6 +1,7 @@
 /*
  * Motion across ALL themes. Rules of the road (the app must stay smooth over long sessions):
- * - keyframes animate transform/opacity only; transitions are 120-200ms;
+ * - keyframes and hover lifts animate transform/opacity only; transitions are 120-240ms;
+ * - never animate box-shadow, filter, backdrop-filter, width or height;
  * - nothing loops forever unless it marks live work (an active agent turn), and every loop
  *   lives under prefers-reduced-motion: no-preference and is off with Reduce visual effects;
  * - no will-change outside the ambient backdrop.
@@ -103,21 +104,52 @@
 
     & .bg-\(--bots-onboarding-card\),
     & [data-setup-script-prompt-layer] > div {
-      animation: vshu-rise-in 200ms var(--vshu-ease-out) both;
+      animation: vshu-rise-in var(--vshu-dur-slow) var(--vshu-ease-out) both;
     }
 
     & .bg-tab-active-indicator {
       transform-origin: 50% 50%;
-      animation: vshu-indicator-in 200ms var(--vshu-ease-out) both;
+      animation: vshu-indicator-in var(--vshu-dur-slow) var(--vshu-ease-out) both;
     }
 
+    /* Press feedback on nav capsules. */
     & [data-contextual-tour-target='sidebar-navigation'] button:not(:disabled):active,
-    & .settings-view-shell > aside button:not(:disabled):active {
-      transform: scale(0.98);
+    & .settings-view-shell > aside button:not(:disabled):active,
+    & [data-vshu-status-bar] :is(button, [role='button']):not(:disabled):active {
+      transform: scale(0.97);
+    }
+
+    & .settings-view-shell > aside button,
+    & [data-vshu-status-bar] :is(button, [role='button']) {
+      transition-property: color, background-color, transform;
+      transition-duration: var(--vshu-dur-fast);
+      transition-timing-function: var(--vshu-ease-out);
+    }
+
+    /* Glass cards lift toward the light on hover (transform only; the sheen is static paint). */
+    & :is([data-plugin-key], [data-vshu-landing] button, [data-vshu-landing-shortcuts]) {
+      transition:
+        transform var(--vshu-dur) var(--vshu-ease-out),
+        border-color var(--vshu-dur) ease;
+    }
+
+    & :is([data-plugin-key], [data-vshu-landing] button):hover {
+      transform: translate3d(0, -2px, 0);
+    }
+
+    & :is([data-plugin-key], [data-vshu-landing] button):active {
+      transform: translate3d(0, 0, 0) scale(0.985);
+    }
+
+    &
+      .native-chat-composer-card
+      [data-composer-control]
+      :is(button, [data-slot='button']):not(:disabled):active {
+      transform: scale(0.94);
     }
 
     & .titlebar-logo {
-      transition: transform var(--vshu-dur) var(--vshu-ease-spring);
+      transition: transform var(--vshu-dur-slow) var(--vshu-ease-spring);
     }
 
     & .titlebar-logo:hover {
@@ -170,9 +202,10 @@
       animation: vshu-ping 2.4s var(--vshu-ease-out) 3 forwards;
     }
 
-    /* Active tab bar and workspace rail settle in once; no idle looping glow. */
-    & [data-worktree-card-surface][data-worktree-card-active='primary']::before {
-      animation: vshu-fade-in 200ms var(--vshu-ease-out) both;
+    /* Active workspace rail and chromatic rim settle in once; no idle looping glow. */
+    & [data-worktree-card-surface][data-worktree-card-active='primary']::before,
+    & [data-worktree-card-surface][data-worktree-card-active='primary']::after {
+      animation: vshu-fade-in var(--vshu-dur-slow) var(--vshu-ease-out) both;
     }
   }
 }

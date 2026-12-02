@@ -1,9 +1,10 @@
 /*
  * Floating layers: dialogs, menus, popovers and toasts.
- * Performance: only the modal dialog (one large, static, short-lived shell) keeps a backdrop
- * blur, capped at 12px. Menus, popovers, selects and toasts open often, can stack, and frequently
- * sit over a live terminal canvas, so they use a near-opaque surface instead of re-blurring it
- * every frame. Security dialogs (.plugin-security-chrome) retain their hardened chrome.
+ * Performance: only modal dialogs and the command palette (large, static, short-lived shells) get
+ * real backdrop blur (18px). Menus, popovers, selects and toasts open often, can stack, and
+ * frequently sit over a live terminal canvas, so they fake the glass with a near-opaque surface,
+ * a refraction fill and a specular top edge instead of re-blurring what is behind them every
+ * frame. Security dialogs (.plugin-security-chrome) retain their hardened chrome.
  */
 :root:not([data-window-material]) {
   & [data-slot='dialog-content']:not(.plugin-security-chrome, .plugin-security-chrome *) {
@@ -14,18 +15,19 @@
       0 0;
     background-repeat: no-repeat;
     border-color: var(--vshu-hairline-strong);
-    backdrop-filter: blur(12px);
+    backdrop-filter: var(--vshu-blur-strong);
     box-shadow:
-      inset 0 1px 0 color-mix(in srgb, var(--foreground) 8%, transparent),
-      0 0 0 1px rgb(0 0 0 / 0.6),
-      0 28px 64px -24px rgb(0 0 0 / 0.9);
+      inset 0 1px 0 color-mix(in srgb, var(--foreground) 10%, transparent),
+      0 0 0 1px rgb(0 0 0 / 0.55),
+      0 26px 70px -22px rgb(0 0 0 / 0.88),
+      0 0 50px -28px var(--vshu-accent-glow);
   }
 
   & [data-slot='dialog-overlay'] {
     background-image: radial-gradient(
       120% 90% at 50% 40%,
-      rgb(0 0 0 / 0.42) 0%,
-      rgb(0 0 0 / 0.68) 100%
+      rgb(10 14 22 / 0.4) 0%,
+      rgb(0 0 0 / 0.64) 100%
     );
   }
 
@@ -39,7 +41,7 @@
       [data-slot='select-content'],
       [data-slot='hover-card-content']
     ):not(.plugin-security-chrome, .plugin-security-chrome *) {
-    background-color: color-mix(in srgb, var(--popover) 97%, transparent);
+    background-color: color-mix(in srgb, var(--popover) 96%, transparent);
     background-image: var(--vshu-specular), var(--vshu-glass-fill);
     background-size: var(--vshu-specular-size), auto;
     background-position:
@@ -50,13 +52,13 @@
     /* Overrides the primitives' backdrop-blur-2xl (40px) utility. */
     backdrop-filter: none;
     box-shadow:
-      inset 0 1px 0 color-mix(in srgb, var(--foreground) 7%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--foreground) 8%, transparent),
       0 0 0 1px rgb(0 0 0 / 0.5),
       0 16px 36px -14px rgb(0 0 0 / 0.85);
   }
 
   & [data-sonner-toast] {
-    background-color: color-mix(in srgb, var(--popover) 97%, transparent);
+    background-color: color-mix(in srgb, var(--popover) 96%, transparent);
     background-image: var(--vshu-specular), var(--vshu-glass-fill);
     background-size: var(--vshu-specular-size), auto;
     background-position:
@@ -66,13 +68,17 @@
     border-color: var(--vshu-hairline-strong);
     backdrop-filter: none;
     box-shadow:
-      inset 0 1px 0 color-mix(in srgb, var(--foreground) 7%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--foreground) 8%, transparent),
       0 14px 32px -12px rgb(0 0 0 / 0.85);
   }
 }
 
 :root[data-reduce-effects]:not([data-window-material]) {
-  & [data-slot='dialog-content']:not(.plugin-security-chrome, .plugin-security-chrome *) {
+  &
+    :is([data-slot='dialog-content'], [data-slot='command-dialog-content']):not(
+      .plugin-security-chrome,
+      .plugin-security-chrome *
+    ) {
     backdrop-filter: none;
   }
 

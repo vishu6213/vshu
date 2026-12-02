@@ -49,14 +49,6 @@
       )
       1;
   }
-
-  & [data-tab-group-strip-id] [data-tab-id][data-active='false']:hover {
-    background-image: linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--foreground) 5%, transparent),
-      transparent 70%
-    );
-  }
 }
 
 /* Keyboard focus: a crisp accent outline (outline, not box-shadow, so it never fights a
@@ -68,7 +60,9 @@
       [data-contextual-tour-target='sidebar-navigation'] button,
       .settings-view-shell > aside button,
       [data-vshu-status-bar] :is(button, [role='button']),
-      [data-worktree-card-surface]
+      [data-worktree-card-surface],
+      [data-plugin-key],
+      [data-vshu-landing] button
     ):focus-visible {
     outline: 2px solid color-mix(in srgb, var(--vshu-accent) 75%, transparent);
     outline-offset: 1px;

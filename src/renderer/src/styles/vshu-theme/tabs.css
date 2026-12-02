@@ -28,15 +28,14 @@
     padding: 4px 1px;
   }
 
-  /* No transform here: dnd-kit drives transform inline while tabs are dragged. */
   & [data-testid='sortable-tab'] {
     border: 1px solid transparent;
     border-radius: 999px;
     padding-inline: 11px 7px;
     transition:
-      background-color var(--vshu-dur-fast) ease,
-      border-color var(--vshu-dur-fast) ease,
-      color var(--vshu-dur-fast) ease;
+      background-color 140ms ease,
+      border-color 140ms ease,
+      color 140ms ease;
   }
 
   & [data-testid='sortable-tab'][data-active='false'] {
@@ -44,47 +43,81 @@
     background-image: none;
   }
 
+  /* Inactive hover: a faint frosted capsule with its own top glint. */
   & [data-testid='sortable-tab'][data-active='false']:hover {
-    background-color: color-mix(in srgb, var(--foreground) 5%, transparent);
-    background-image: none;
+    background-color: color-mix(in srgb, var(--foreground) 6%, transparent);
+    background-image: var(--vshu-specular);
+    background-size: 55% 1px;
+    background-position: top center;
+    background-repeat: no-repeat;
     border-color: var(--vshu-hairline);
   }
 
-  /* Active tab: a solid carbon pill with an inner top highlight, no outer bloom. */
+  & [data-testid='sortable-tab'][data-active='false']:active {
+    background-color: color-mix(in srgb, var(--foreground) 9%, transparent);
+  }
+
+  /* Active capsule: frosted glass body inside a prism-split chromatic rim. The rim is the
+     border-box layer; every other layer is clipped to the padding box above it. */
   & [data-testid='sortable-tab'][data-active='true'] {
-    background-color: color-mix(in srgb, var(--card) 70%, var(--secondary));
+    border-color: transparent;
+    background-color: transparent;
     background-image:
       var(--vshu-specular),
       linear-gradient(
         180deg,
-        color-mix(in srgb, var(--foreground) 7%, transparent) 0%,
-        color-mix(in srgb, var(--foreground) 2%, transparent) 100%
-      );
+        color-mix(in srgb, var(--foreground) 12%, transparent) 0%,
+        color-mix(in srgb, var(--vshu-accent) 6%, transparent) 55%,
+        transparent
+      ),
+      radial-gradient(
+        80% 120% at 50% 120%,
+        color-mix(in srgb, var(--vshu-accent) 24%, transparent),
+        transparent 72%
+      ),
+      linear-gradient(
+        color-mix(in srgb, var(--vshu-accent) 7%, var(--card)),
+        color-mix(in srgb, var(--vshu-accent) 7%, var(--card))
+      ),
+      var(--vshu-chroma-rim);
     background-size:
-      60% 1px,
+      65% 1px,
+      auto,
+      auto,
+      auto,
       auto;
     background-position:
       top center,
+      0 0,
+      0 0,
+      0 0,
       0 0;
     background-repeat: no-repeat;
-    border-color: var(--vshu-hairline-strong);
+    background-origin: border-box;
+    background-clip: padding-box, padding-box, padding-box, padding-box, border-box;
     color: var(--vshu-silver-hi);
     box-shadow:
-      inset 0 1px 0 color-mix(in srgb, var(--foreground) 8%, transparent),
-      0 1px 0 rgb(0 0 0 / 0.6),
-      0 4px 10px -6px rgb(0 0 0 / 0.9);
+      inset 0 1px 0 color-mix(in srgb, var(--foreground) 14%, transparent),
+      inset 0 -1px 0 rgb(0 0 0 / 0.28),
+      0 4px 14px -6px rgb(0 0 0 / 0.85),
+      0 0 18px -8px var(--vshu-accent-glow);
   }
 
-  /* Short accent bar under the active tab's centre. */
+  /* Short glowing chrome pill under active tab center. */
   & [data-testid='sortable-tab'] .bg-tab-active-indicator {
-    left: calc(50% - 8px);
+    left: calc(50% - 13px);
     right: auto;
     bottom: -1px;
-    width: 16px;
+    width: 26px;
     height: 2px;
     border-radius: 2px;
-    background: var(--vshu-accent);
-    box-shadow: 0 0 8px var(--vshu-accent-glow);
+    background: linear-gradient(
+      90deg,
+      var(--vshu-silver-lo),
+      var(--vshu-silver-hi),
+      var(--vshu-silver-lo)
+    );
+    box-shadow: 0 0 10px 1px var(--vshu-accent-glow);
   }
 
   & [data-testid='sortable-tab'] [data-tab-close-button] {

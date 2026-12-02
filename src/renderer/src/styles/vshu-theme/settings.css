@@ -56,8 +56,8 @@
     left: 0;
     width: 3px;
     border-radius: 0 3px 3px 0;
-    background: var(--vshu-accent);
-    box-shadow: 0 0 6px var(--vshu-accent-glow);
+    background: linear-gradient(180deg, var(--vshu-silver-hi), var(--vshu-silver-lo));
+    box-shadow: 0 0 8px var(--vshu-accent-glow);
     pointer-events: none;
   }
 
@@ -91,17 +91,17 @@
     width: 3px;
     height: 0.9em;
     border-radius: 3px;
-    background: linear-gradient(
-      180deg,
-      var(--vshu-accent),
-      color-mix(in srgb, var(--vshu-accent) 35%, transparent)
-    );
+    background: linear-gradient(180deg, var(--vshu-silver-hi), var(--vshu-silver-lo));
     pointer-events: none;
   }
 
   /* Crisp specular cards with 0ms shadow-blur overhead for butter-smooth Settings scrolling. */
   & [data-settings-group-card] {
-    background-color: var(--card);
+    background-color: color-mix(
+      in srgb,
+      var(--card) 94%,
+      color-mix(in srgb, var(--vshu-accent) 4%, transparent)
+    );
     background-image: var(--vshu-specular), var(--vshu-glass-fill);
     background-size:
       72% 1px,

@@ -1,8 +1,9 @@
 /*
- * Live obsidian liquid backdrop (VshuAmbientBackground.tsx).
- * GPU compositor-only layers: zero SVG feTurbulence filters and zero backdrop-filter passes.
- * Active across built-in dark and plugin themes (Vshu OLED, Midnight, etc.) so changing themes
- * updates the subtle obsidian/theme-accent glow rather than shutting off the live glass feel.
+ * Live liquid-glass backdrop (VshuAmbientBackground.tsx): the light the glass islands frost.
+ * Cheap by construction: a handful of static radial gradients that ambient-motion.ts drifts at
+ * 12fps with transform only (no filters, no backdrop-filter, no CSS keyframes). Orbs and sheen
+ * keep will-change because JS moves them; without their own layers every step would repaint
+ * full-viewport gradients. Nothing else in the theme uses will-change.
  */
 .vshu-ambient {
   display: none;
@@ -16,17 +17,16 @@
   overflow: hidden;
   pointer-events: none;
   contain: strict;
-  /* Carbon: pure black with one restrained accent bloom over the title seam. */
   background:
     radial-gradient(
-      70% 46% at 50% -8%,
-      color-mix(in srgb, var(--vshu-accent, #6fe3cc) 9%, transparent) 0%,
-      transparent 70%
+      90% 60% at 50% -6%,
+      color-mix(in srgb, var(--vshu-accent, #a9bedc) 14%, transparent) 0%,
+      transparent 62%
     ),
     radial-gradient(
-      120% 90% at 50% 110%,
-      color-mix(in srgb, var(--card, #0b0b0d) 70%, transparent) 0%,
-      transparent 60%
+      140% 110% at 50% 115%,
+      color-mix(in srgb, var(--card, #06080e) 76%, transparent) 0%,
+      transparent 55%
     ),
     var(--background, #000000);
 }
@@ -58,50 +58,48 @@
   transform: translate3d(var(--vshu-orb-x, 0px), var(--vshu-orb-y, 0px), 0);
 }
 
-/* Cool silver caustic key light behind title bar and workspace top. */
+/* Cool silver key light behind the title seam and the top of the workspace. */
 .vshu-ambient__orb[data-orb='key'] {
   width: 78vmax;
   height: 78vmax;
   margin: -40vmax 0 0 -24vmax;
   background: radial-gradient(
     closest-side,
-    color-mix(in srgb, var(--vshu-silver-hi, #f5f5f7) 12%, transparent),
-    color-mix(in srgb, var(--vshu-accent, #6fe3cc) 5%, transparent) 46%,
+    color-mix(in srgb, var(--vshu-silver-hi, #dce6f7) 22%, transparent),
+    color-mix(in srgb, var(--vshu-accent, #7c90b6) 10%, transparent) 46%,
     transparent 100%
   );
 }
 
-/* Deep obsidian sapphire fill, lower right. */
+/* Cyan-shifted caustic pool, lower right: gives the frost a cool chromatic cast. */
 .vshu-ambient__orb[data-orb='fill'] {
   width: 66vmax;
   height: 66vmax;
   margin: 20vh 0 0 48vw;
   background: radial-gradient(
     closest-side,
-    color-mix(in srgb, var(--vshu-accent, #6fe3cc) 10%, transparent),
-    color-mix(in srgb, var(--vshu-accent, #6fe3cc) 3%, transparent) 52%,
+    color-mix(in srgb, var(--vshu-chroma-a, #8fd6ee) 20%, transparent),
+    color-mix(in srgb, var(--vshu-accent, #3c4c7c) 7%, transparent) 52%,
     transparent 100%
   );
 }
 
-/* Subtle cool-iris rim light, lower left. */
+/* Violet iris rim light, lower left. */
 .vshu-ambient__orb[data-orb='rim'] {
   width: 52vmax;
   height: 52vmax;
   margin: 54vh 0 0 -16vmax;
   background: radial-gradient(
     closest-side,
-    color-mix(in srgb, var(--vshu-silver, #c9c9cf) 8%, transparent),
-    color-mix(in srgb, var(--vshu-silver, #c9c9cf) 3%, transparent) 52%,
+    color-mix(in srgb, var(--vshu-chroma-b, #a99be0) 17%, transparent),
+    color-mix(in srgb, var(--vshu-accent, #646096) 6%, transparent) 52%,
     transparent 100%
   );
 }
 
 /*
- * Brushed sheen drifting behind the islands. Sized to 70% of the viewport and unrotated (the
- * angle lives in the gradient) so its composited texture is ~6x smaller than the old rotated
- * 200% x 200% slab. Orbs and sheen keep will-change: JS moves them at 12fps and without their own
- * layers every step would repaint full-viewport gradients.
+ * Brushed sheen drifting behind the islands. 70% of the viewport and unrotated (the angle lives in
+ * the gradient) so its composited texture stays small.
  */
 .vshu-ambient__sheen {
   position: absolute;
@@ -115,22 +113,27 @@
   background: linear-gradient(
     105deg,
     transparent 34%,
-    rgb(255 255 255 / 0.018) 45%,
-    rgb(255 255 255 / 0.04) 50%,
-    rgb(255 255 255 / 0.018) 55%,
+    rgb(220 232 248 / 0.026) 45%,
+    rgb(245 248 255 / 0.06) 50%,
+    rgb(220 232 248 / 0.026) 55%,
     transparent 66%
   );
 }
 
 :root.light .vshu-ambient__sheen {
-  background: linear-gradient(90deg, transparent 38%, rgb(255 255 255 / 0.16) 50%, transparent 62%);
+  background: linear-gradient(
+    105deg,
+    transparent 38%,
+    rgb(255 255 255 / 0.16) 50%,
+    transparent 62%
+  );
 }
 
-/* Lightweight vignette framing (zero expensive SVG feTurbulence filter). */
+/* Lightweight vignette framing (no SVG feTurbulence filter). */
 .vshu-ambient__grain {
   position: absolute;
   inset: 0;
-  background: radial-gradient(135% 105% at 50% 40%, transparent 54%, rgb(0 0 0 / 0.55) 100%);
+  background: radial-gradient(135% 105% at 50% 40%, transparent 56%, rgb(0 0 0 / 0.45) 100%);
 }
 
 :root.light .vshu-ambient__grain {

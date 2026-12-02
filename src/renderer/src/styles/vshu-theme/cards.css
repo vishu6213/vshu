@@ -24,6 +24,15 @@
   }
 
   & [data-plugin-key]:hover {
+    background-image: var(--vshu-specular), var(--vshu-hover-sheen), var(--vshu-glass-fill);
+    background-size:
+      65% 1px,
+      auto,
+      auto;
+    background-position:
+      top center,
+      0 0,
+      0 0;
     border-color: color-mix(in srgb, var(--vshu-silver) 30%, transparent);
     box-shadow:
       inset 0 1px 0 color-mix(in srgb, var(--foreground) 12%, transparent),
@@ -163,11 +172,12 @@
       0 0;
     background-repeat: no-repeat;
     border-color: var(--vshu-hairline-strong);
-    backdrop-filter: blur(12px);
+    backdrop-filter: var(--vshu-blur-strong);
     box-shadow:
       inset 0 0 0 1px var(--vshu-hairline),
       0 0 0 1px rgb(0 0 0 / 0.55),
-      0 28px 64px -24px rgb(0 0 0 / 0.9);
+      0 26px 70px -22px rgb(0 0 0 / 0.88),
+      0 0 60px -30px var(--vshu-accent-glow);
   }
 
   & [data-slot='command-input'] {
@@ -177,13 +187,13 @@
   & [data-slot='command-item'][data-selected='true'] {
     background-image: linear-gradient(
       90deg,
-      color-mix(in srgb, var(--vshu-accent) 12%, transparent) 0%,
-      color-mix(in srgb, var(--foreground) 4%, transparent) 60%,
-      color-mix(in srgb, var(--foreground) 2%, transparent) 100%
+      color-mix(in srgb, var(--vshu-accent) 14%, transparent) 0%,
+      color-mix(in srgb, var(--foreground) 3%, transparent) 70%,
+      transparent 100%
     );
     box-shadow:
-      inset 2px 0 0 var(--vshu-accent),
-      inset 0 0 0 1px var(--vshu-hairline);
+      inset 0 0 0 1px var(--vshu-hairline),
+      var(--vshu-highlight);
   }
 
   &
@@ -211,10 +221,10 @@
     )[data-highlighted] {
     background-image: linear-gradient(
       90deg,
-      color-mix(in srgb, var(--vshu-accent) 11%, transparent) 0%,
-      color-mix(in srgb, var(--foreground) 4%, transparent) 70%,
-      color-mix(in srgb, var(--foreground) 2%, transparent) 100%
+      color-mix(in srgb, var(--vshu-accent) 13%, transparent) 0%,
+      color-mix(in srgb, var(--foreground) 2.5%, transparent) 80%,
+      transparent 100%
     );
-    box-shadow: inset 0 0 0 1px var(--vshu-hairline);
+    box-shadow: var(--vshu-highlight);
   }
 }
