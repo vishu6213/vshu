@@ -32,7 +32,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
       - uses: pnpm/action-setup@v4
       - name: Install mobile dependencies
         run: pnpm --dir mobile install --no-frozen-lockfile
@@ -62,6 +61,9 @@ jobs:
       - name: Prebuild iOS project
         working-directory: mobile
         run: npx expo prebuild --platform ios --no-install
+      - name: Install CocoaPods
+        working-directory: mobile/ios
+        run: pod install
       - name: Build unsigned iOS Archive
         working-directory: mobile/ios
         run: |
