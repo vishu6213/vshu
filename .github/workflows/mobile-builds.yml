@@ -81,3 +81,34 @@ jobs:
         with:
           name: Vshu-mobile-ios-build
           path: mobile/ios/build/
+
+  publish-release:
+    needs: [build-android, build-ios]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download Android APK
+        uses: actions/download-artifact@v4
+        with:
+          name: Vshu-mobile-android-apk
+          path: release-assets/android
+      - name: Download iOS Build
+        uses: actions/download-artifact@v4
+        with:
+          name: Vshu-mobile-ios-build
+          path: release-assets/ios
+      - name: Package release assets
+        run: |
+          cp release-assets/android/*.apk release-assets/Vshu-mobile-android.apk
+          zip -r release-assets/Vshu-mobile-ios-unsigned.zip release-assets/ios
+      - name: Publish Mobile Release (mobile-latest)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: mobile-latest
+          name: Vshu Mobile (Latest)
+          prerelease: true
+          make_latest: false
+          files: |
+            release-assets/Vshu-mobile-android.apk
+            release-assets/Vshu-mobile-ios-unsigned.zip
