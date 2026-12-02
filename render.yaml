@@ -6,8 +6,6 @@ services:
     rootDir: cloud
     dockerfilePath: apps/relay/Dockerfile
     healthCheckPath: /healthz
-    customDomains:
-      - relay.vshu.dev
     envVars:
       - key: PORT
         value: '8080'
@@ -37,8 +35,6 @@ services:
     rootDir: cloud
     dockerfilePath: apps/push/Dockerfile
     healthCheckPath: /healthz
-    customDomains:
-      - push.vshu.dev
     envVars:
       - key: PORT
         value: '8080'
@@ -47,4 +43,4 @@ services:
       - key: VSHU_PUSH_DATABASE_URL
         sync: false
       - key: VSHU_PUSH_FCM_PROJECT_ID
-        sync: false
+        value: vshu01
