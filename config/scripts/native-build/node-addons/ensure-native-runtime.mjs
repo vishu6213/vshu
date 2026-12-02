@@ -176,6 +176,20 @@ function ensureElectronRuntime() {
     )
     printCheckError(initial)
   }
+  // Why: without MSVC a source rebuild cannot succeed; the pinned upstream release's signed
+  // addons are the supported path, so publish them first and only fall back when they don't load.
+  if (shouldUseUpstreamReleaseAddons()) {
+    const electronExecutable = resolveInstalledElectronExecutable()
+    if (electronExecutable.ok) {
+      runNodeScript([
+        'config/scripts/native-build/windows/upstream-release-windows-addons.mjs',
+        `--executable=${electronExecutable.path}`
+      ])
+      if (runElectronCheck().ok && !getPatchedNodePtyRebuildReason()) {
+        return
+      }
+    }
+  }
   runNodeScript(['config/scripts/native-build/node-addons/rebuild-native-deps.mjs'])
 
   const final = runElectronCheck()

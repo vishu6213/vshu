@@ -37,10 +37,10 @@ const UPSTREAM = ['or', 'ca'].join('')
 // Upstream's own release; the digest is the one its latest.yml publishes for this installer.
 export const UPSTREAM_RELEASE = {
   repository: ['stablyai', UPSTREAM].join('/'),
-  tag: 'v1.4.274',
+  tag: 'v1.4.287',
   asset: `${UPSTREAM}-windows-setup.exe`,
-  size: 243494424,
-  sha512: '2qkdsmgjdGNlDlKz+BrY1zCgvmY8vqyx6er8ipCT2FD6W7sCpXU4RMVSSeLgMByzOIq1Bi6D5EfIWoPv8E4WZg=='
+  size: 217067488,
+  sha512: 'vgXuuJdolfEgCu0GB575IB8lphwo0nZ6nso6fb8I42/eJKkftx97j3nyJ6u9UAzOiFfvohSbKsRi38+45qgRRQ=='
 }
 const PAYLOAD = 'resources/node_modules'
 const WORKSPACE_ADDONS = ['security', 'registry', 'notifications']
