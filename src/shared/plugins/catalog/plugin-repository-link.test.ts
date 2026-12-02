@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { pluginInstallTrustee } from './plugin-repository-link'
 
-const MIRROR_URL = 'https://github.com/vishu6213/vshu-community-mirror.git'
+const MIRROR_URL = 'https://github.com/stablyai/orca-community-mirror.git'
 
 describe('pluginInstallTrustee', () => {
   it('names the publisher of a community plugin mirrored in Vshu’s organization (#50922)', () => {

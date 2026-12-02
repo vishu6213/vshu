@@ -52,8 +52,12 @@ const PROTECTED = [
   // Upstream attribution.
   [/\bOrca \(MIT\)/g, 'Orca (MIT)'],
   // Vshu installs plugins from upstream's official and community catalogs, so those
-  // repositories (and the official-org plugin repositories tests stand in with) stay verbatim.
-  [/\bstablyai\\?\/orca-(?:community-plugins|plugins|multipass-recipes|secrets)\b/g, null],
+  // repositories (the community catalog's mirror of community plugins, and the official-org
+  // plugin repositories tests stand in with) stay verbatim.
+  [
+    /\bstablyai\\?\/orca-(?:community-plugins|community-mirror|plugins|multipass-recipes|secrets)\b/g,
+    null
+  ],
   [/(?<=OFFICIAL_MARKETPLACE_REPOSITORY = ')orca-plugins(?=')/g, null],
   // Official plugin keys (stablyai.orca-*) where they name installed content: persisted
   // theme/language choices and the bundled plugin folders (resources/plugins/launch).
