@@ -15,8 +15,6 @@ jobs:
         with:
           node-version: 22
       - uses: pnpm/action-setup@v4
-        with:
-          version: 12.14.0
       - name: Install mobile dependencies
         run: pnpm --dir mobile install --no-frozen-lockfile
       - name: Typecheck & test mobile app
@@ -38,8 +36,6 @@ jobs:
           java-version: 17
       - uses: android-actions/setup-android@v3
       - uses: pnpm/action-setup@v4
-        with:
-          version: 12.14.0
       - name: Install mobile dependencies
         run: pnpm --dir mobile install --no-frozen-lockfile
       - name: Prebuild Android project
@@ -63,8 +59,6 @@ jobs:
         with:
           node-version: 22
       - uses: pnpm/action-setup@v4
-        with:
-          version: 12.14.0
       - name: Install mobile dependencies
         run: pnpm --dir mobile install --no-frozen-lockfile
       - name: Prebuild iOS project
