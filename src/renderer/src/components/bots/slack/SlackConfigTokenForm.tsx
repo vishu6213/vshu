@@ -194,7 +194,7 @@ export function SlackConfigTokenForm({
           <p className="text-sm text-muted-foreground">
             {t(
               'bots.slack.token.kept',
-              'Vshu Cloud keeps this token encrypted, so your next bots in this workspace need one click.'
+              'Vshu Cloud keeps this token encrypted so your next bots in this workspace can reuse it.'
             )}
           </p>
         </>

@@ -66,4 +66,66 @@ describe('adoptSessionToolCaller', () => {
       await rm(home, { recursive: true, force: true })
     }
   })
+
+  it('applies CLI routing env from the matching session file before trading the token', async () => {
+    const home = await mkdtemp(join(tmpdir(), 'vshu-tool-caller-'))
+    try {
+      await mkdir(join(home, 'vshu-sessions'))
+      await writeFile(
+        join(home, 'vshu-sessions', 'local-b.json'),
+        JSON.stringify({
+          VSHU_AGENT_SESSION_TOOL_TOKEN: 'token-b',
+          VSHU_USER_DATA_PATH: '/vshu-b',
+          VSHU_STRUCTURED_SESSION: '1',
+          VSHU_ENVIRONMENT: '',
+          VSHU_PAIRING_CODE: null,
+          VSHU_RUNTIME_SOURCE_ID: 'src-b',
+          VSHU_RUNTIME_SOURCE_INCARNATION: 'inc-b',
+          VSHU_RUNTIME_SOURCE_PROFILE_PATH: '/vshu-b',
+          UNRELATED_KEY: 'ignored'
+        })
+      )
+      const env: NodeJS.ProcessEnv = {
+        ...inherited(),
+        HERMES_HOME: home,
+        HERMES_SESSION_ID: 'local-b',
+        VSHU_USER_DATA_PATH: '/stale-gateway',
+        VSHU_ENVIRONMENT: 'stale-remote',
+        VSHU_PAIRING_CODE: 'stale-pair',
+        VSHU_RUNTIME_SOURCE_ID: 'stale-src'
+      }
+      let seenDuringTrade: Record<string, string | undefined> | undefined
+      await adoptSessionToolCaller(env, async (token) => {
+        seenDuringTrade = {
+          VSHU_USER_DATA_PATH: env.VSHU_USER_DATA_PATH,
+          VSHU_ENVIRONMENT: env.VSHU_ENVIRONMENT,
+          VSHU_PAIRING_CODE: env.VSHU_PAIRING_CODE,
+          VSHU_RUNTIME_SOURCE_ID: env.VSHU_RUNTIME_SOURCE_ID,
+          VSHU_AGENT_SESSION_ID: env.VSHU_AGENT_SESSION_ID
+        }
+        return token === 'token-b' ? { env: { VSHU_AGENT_SESSION_ID: 'chat-b' } } : { env: null }
+      })
+      expect(seenDuringTrade).toEqual({
+        VSHU_USER_DATA_PATH: '/vshu-b',
+        VSHU_ENVIRONMENT: '',
+        VSHU_PAIRING_CODE: undefined,
+        VSHU_RUNTIME_SOURCE_ID: 'src-b',
+        VSHU_AGENT_SESSION_ID: undefined
+      })
+      expect(env).toMatchObject({
+        VSHU_AGENT_SESSION_TOOL_TOKEN: 'token-b',
+        VSHU_AGENT_SESSION_ID: 'chat-b',
+        VSHU_USER_DATA_PATH: '/vshu-b',
+        VSHU_STRUCTURED_SESSION: '1',
+        VSHU_ENVIRONMENT: '',
+        VSHU_RUNTIME_SOURCE_ID: 'src-b',
+        VSHU_RUNTIME_SOURCE_INCARNATION: 'inc-b',
+        VSHU_RUNTIME_SOURCE_PROFILE_PATH: '/vshu-b'
+      })
+      expect(env.VSHU_PAIRING_CODE).toBeUndefined()
+      expect(env.UNRELATED_KEY).toBeUndefined()
+    } finally {
+      await rm(home, { recursive: true, force: true })
+    }
+  })
 })

@@ -230,7 +230,8 @@ export abstract class VshuRuntimeWithCloseStructuredAgentSessionTab extends Vshu
         tab.id,
         options.caller.navigation,
         options.caller.clientNavigationId,
-        options.caller.follows
+        options.caller.follows,
+        options.caller.showingTabId
       )
     }
   }

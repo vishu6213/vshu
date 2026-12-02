@@ -77,9 +77,10 @@ async function buildWorktreeSnapshot(
   if (read.kind === 'unavailable') {
     return {
       kind: 'unavailable',
+      hostUpdate: true,
       message: translate(
-        'session.diffReviewLoaders.desktopUpdateRequired',
-        'Update Vshu on this host to review changes on mobile.'
+        'session.diffReviewLoaders.needsNewerVshu',
+        'Review needs a newer version.'
       )
     }
   }

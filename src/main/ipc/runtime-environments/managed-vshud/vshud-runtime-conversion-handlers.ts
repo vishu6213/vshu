@@ -1,4 +1,5 @@
 import { ipcMain } from 'electron'
+import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import type {
   VshudManagedConversionResult,
   VshudManagedPendingMigrationRow
@@ -8,8 +9,11 @@ import { convertSshTargetToManagedVshud } from '../../../managed-server/lifecycl
 import { conversionCollaborators } from '../../../managed-server/lifecycle/vshud-runtime-conversion-wiring'
 import { requiredString } from './vshud-runtime-lifecycle-handlers'
 
-export function registerVshudRuntimeConversionHandlers(getUserDataPath: () => string): void {
-  ipcMain.handle(
+export function registerVshudRuntimeConversionHandlers(
+  getUserDataPath: () => string,
+  ipc: IpcHandleRegistrar = ipcMain
+): void {
+  ipc.handle(
     'runtimeEnvironments:convertSshHostToManagedVshud',
     (
       _event,
@@ -22,7 +26,7 @@ export function registerVshudRuntimeConversionHandlers(getUserDataPath: () => st
       })
     }
   )
-  ipcMain.handle(
+  ipc.handle(
     'runtimeEnvironments:listPendingVshudMigrations',
     (): VshudManagedPendingMigrationRow[] => listPendingManagedVshudMigrations(getUserDataPath())
   )

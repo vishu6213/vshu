@@ -11,6 +11,7 @@ export function getRequiredReleaseAssetNames(tag) {
     'latest-linux-arm64.yml',
     'latest-mac.yml',
     'latest.yml',
+    'latest-arm64.yml',
     'vshu-linux.AppImage',
     'vshu-linux-arm64.AppImage',
     `vshu-ide_${version}_amd64.deb`,
@@ -19,6 +20,8 @@ export function getRequiredReleaseAssetNames(tag) {
     `vshu-ide-${version}.aarch64.rpm`,
     'vshu-windows-setup.exe',
     'vshu-windows-setup.exe.blockmap',
+    'vshu-windows-setup-arm64.exe',
+    'vshu-windows-setup-arm64.exe.blockmap',
     `Vshu-${version}-mac.zip`,
     `Vshu-${version}-mac.zip.blockmap`,
     `Vshu-${version}-arm64-mac.zip`,
@@ -94,7 +97,8 @@ export async function verifyRequiredReleaseAssets({ repo, tag, token }) {
     'latest-linux.yml',
     'latest-linux-arm64.yml',
     'latest-mac.yml',
-    'latest.yml'
+    'latest.yml',
+    'latest-arm64.yml'
   ]
 
   for (const manifestName of manifestNames) {

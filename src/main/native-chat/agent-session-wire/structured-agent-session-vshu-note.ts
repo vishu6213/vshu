@@ -20,3 +20,16 @@ export async function writeStructuredAgentSessionVshuNote(
     turnScope: AGENT_JOURNAL_THREAD_SCOPE
   })
 }
+
+/** Removes a note written under `clientMessageId`. */
+export async function removeStructuredAgentSessionVshuNote(
+  host: Pick<StructuredAgentSessionHost, 'deps' | 'conversation'>,
+  sessionId: string,
+  clientMessageId: string
+): Promise<void> {
+  const { journal } = await host.conversation(sessionId)
+  await journal.appendTombstone(
+    { provider: 'vshu', clientMessageId },
+    { fence: structuredAgentSessionConversationFence(host.deps.store, sessionId) }
+  )
+}

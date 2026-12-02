@@ -25,8 +25,6 @@ jobs:
     uses: ./.github/workflows/qualified-vshud-template.yml
     with:
       ref: ${{ github.sha }}
-      # SignPath origin verification covers reusable-workflow jobs, so they stay GitHub-hosted.
-      fast_runners: false
 
   rehearse:
     needs: vshud-template
@@ -115,6 +113,7 @@ jobs:
       - name: Package Windows app and export the NSIS uninstaller
         shell: pwsh
         env:
+          VSHU_REUSE_PREPARED_NATIVE_RUNTIME: '1'
           # Keep capture under runner.temp; all-negation files would include checkout leftovers in app.asar.
           VSHU_WIN_UNINSTALLER_EXPORT_PATH: ${{ runner.temp }}\uninstaller-signing\unsigned\vshu-uninstaller.exe
         run: |

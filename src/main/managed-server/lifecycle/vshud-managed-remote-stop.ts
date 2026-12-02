@@ -1,7 +1,11 @@
 // Readiness and instance-lock records must agree before the slot's own build requests a stop.
 import { randomUUID } from 'node:crypto'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
-import { selectVshudSlotRuntimeCommand } from '../install/vshud-remote-runtime'
+import {
+  selectVshudSlotEntryCommand,
+  selectVshudSlotRuntimeCommand
+} from '../install/vshud-remote-runtime'
+import { readWindowsVshudSlotEntry } from '../install/vshud-remote-launch-windows'
 import {
   parseVshudReadinessWaitOutput,
   readVshudReadinessNowCommand
@@ -117,13 +121,13 @@ async function runSlotCommand(
   flag: string
 ): Promise<unknown> {
   const slotDir = vshudSlotDir(options, request.version)
-  const entry = joinRemotePath(options.host, slotDir, 'vshud.js')
   const output = isWindowsRemoteHost(options.host)
-    ? await runWindowsSlotCommand(options, slotDir, entry, request, flag)
+    ? await runWindowsSlotCommand(options, slotDir, request, flag)
     : await execVshudRemote(
         options,
         `${selectVshudSlotRuntimeCommand(options.host, slotDir, options.nodePath)} && ` +
-          `"$vshud_runtime" ${quotePosixShell(entry)} ${flag} ${quotePosixShell(JSON.stringify(request))}`
+          `${selectVshudSlotEntryCommand(options.host, slotDir)}; ` +
+          `"$vshud_runtime" \${vshud_entry:+"$vshud_entry"} ${flag} ${quotePosixShell(JSON.stringify(request))}`
       )
   const line = output
     .trim()
@@ -146,20 +150,18 @@ async function runSlotCommand(
 async function runWindowsSlotCommand(
   options: VshudSlotOptions,
   slotDir: string,
-  entry: string,
   request: VshudManagedStopRequest,
   flag: string
 ): Promise<string> {
-  const runtime = readVshudWindowsEncodedAnswer(
-    await execVshudRemote(
-      options,
-      vshudWindowsSlotOpCommand(options.host, slotDir, 'slot-runtime', [slotDir])
-    ),
-    VSHUD_WINDOWS_RUNTIME_MARKER
+  const slotAnswer = await execVshudRemote(
+    options,
+    vshudWindowsSlotOpCommand(options.host, slotDir, 'slot-runtime', [slotDir])
   )
+  const runtime = readVshudWindowsEncodedAnswer(slotAnswer, VSHUD_WINDOWS_RUNTIME_MARKER)
   if (!runtime) {
     throw new Error('The Windows host did not name the runtime this vshud slot needs.')
   }
+  const entry = readWindowsVshudSlotEntry(slotAnswer, options.host, slotDir)
   const staged = joinRemotePath(options.host, slotDir, `.vshud-stop-command-${randomUUID()}.json`)
   let removeStaged = true
   try {
@@ -170,7 +172,7 @@ async function runWindowsSlotCommand(
     return await execVshudRemote(
       options,
       vshudWindowsNodeCommandLine(runtime, [
-        entry,
+        ...(entry ? [entry] : []),
         flag,
         VSHUD_MANAGED_STOP_REQUEST_FILE_FLAG,
         staged

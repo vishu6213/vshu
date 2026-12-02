@@ -12,6 +12,7 @@ import { prepareAndInvokeAppRestart } from '../../renderer/restart/renderer-rest
 import { awaitBeforeUnloadCheckpoint } from '../../renderer/renderer-runtime'
 
 export const vshuProfilesApi = {
+  initialManagedDevice: process.argv.includes('--vshu-managed-device'),
   list: () => ipcRenderer.invoke('vshuProfiles:list'),
   authStatus: () => ipcRenderer.invoke('vshuProfiles:authStatus'),
   onAuthStatusChanged: (callback: () => void): (() => void) => {

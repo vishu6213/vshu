@@ -1,5 +1,6 @@
 /** IPC for a host an older build changed after conversion: move its newer projects, or keep the server's. */
 import { ipcMain } from 'electron'
+import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import type {
   VshudDeltaMovePreview,
   VshudDeltaMoveResult
@@ -22,8 +23,11 @@ import { requiredString } from './vshud-runtime-lifecycle-handlers'
 import { publishResolvedChangedHostStatus } from './runtime-environment-managed-tunnel'
 import { runTargetLifecycle } from '../../ssh/ssh-target-lifecycle-queue'
 
-export function registerVshudDeltaMoveHandlers(getUserDataPath: () => string): void {
-  ipcMain.handle(
+export function registerVshudDeltaMoveHandlers(
+  getUserDataPath: () => string,
+  ipc: IpcHandleRegistrar = ipcMain
+): void {
+  ipc.handle(
     'runtimeEnvironments:previewVshudDeltaMove',
     (_event, args: { sshTargetId: string }): VshudDeltaMovePreview => {
       const { store, target } = requireChangedHost(args)
@@ -32,7 +36,7 @@ export function registerVshudDeltaMoveHandlers(getUserDataPath: () => string): v
       return { sshTargetId, environmentId, added, notReflected, blockers }
     }
   )
-  ipcMain.handle(
+  ipc.handle(
     'runtimeEnvironments:moveVshudDelta',
     async (_event, args: { sshTargetId: string }): Promise<VshudDeltaMoveResult> => {
       const userDataPath = getUserDataPath()
@@ -74,7 +78,7 @@ export function registerVshudDeltaMoveHandlers(getUserDataPath: () => string): v
       return result
     }
   )
-  ipcMain.handle(
+  ipc.handle(
     'runtimeEnvironments:keepVshudServerVersion',
     async (_event, args: { sshTargetId: string }): Promise<void> => {
       const { store, claims, target, environmentId } = requireChangedHost(args)

@@ -203,6 +203,8 @@ export abstract class VshuRuntimeWithCreateAgentSession extends VshuRuntimeWithG
           accountEnv: request.accountEnv,
           terminalImageViewerSupported: caller.terminalImageViewerSupported,
           terminalKittyKeyboardProtocol: request.terminalKittyKeyboardProtocol,
+          terminalColorQueryReplies: request.terminalColorQueryReplies,
+          terminalViewAttributes: request.terminalViewAttributes,
           cwd: startupCwd,
           ...(request.trustWorktreeId ? { trustWorktreeId: request.trustWorktreeId } : {}),
           presentation: request.presentation ?? 'background',

@@ -8,6 +8,7 @@ import {
   VSHUD_RUNTIMES_DIRNAME,
   vshudBunRuntimeFilename
 } from '../../../shared/remote-runtime/vshud-distribution/vshud-artifacts'
+import { VSHUD_STANDALONE_POSIX_EXECUTABLE } from '../../../shared/remote-runtime/vshud-distribution/vshud-standalone-executable'
 import { assertPosixVshudHost } from './vshud-remote-host-support'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
@@ -17,12 +18,17 @@ function assignVshudSlot(directory: string): string {
   return `vshud_slot=${quotePosixShell(directory.replace(/\/+$/, ''))}; `
 }
 
-// Rollback must still accept legacy single-entry slots.
+// Rollback must still accept legacy single-entry slots; standalone binaries need no script entry.
 export function selectVshudSlotEntryCommand(host: RemoteHostPlatform, directory: string): string {
   assertPosixVshudHost(host)
+  const standalone = `"$vshud_slot"/${quotePosixShell(VSHUD_STANDALONE_POSIX_EXECUTABLE)}`
   const server = `"$vshud_slot"/${quotePosixShell(VSHUD_SERVER_ENTRY_FILENAME)}`
   const launcher = `"$vshud_slot"/${quotePosixShell(VSHUD_LAUNCHER_FILENAME)}`
-  return `${assignVshudSlot(directory)}if [ -f ${server} ]; then vshud_entry=${server}; else vshud_entry=${launcher}; fi`
+  return (
+    `${assignVshudSlot(directory)}` +
+    `if [ -x ${standalone} ]; then vshud_entry=; ` +
+    `elif [ -f ${server} ]; then vshud_entry=${server}; else vshud_entry=${launcher}; fi`
+  )
 }
 
 /** Set $vshud_runtime or exit 78; callers decide what an absent marker means. */
@@ -55,6 +61,9 @@ export function selectVshudSlotRuntimeCommand(
   legacyNodePath: string
 ): string {
   assertPosixVshudHost(host)
+  const standalone = quotePosixShell(
+    joinRemotePath(host, directory, VSHUD_STANDALONE_POSIX_EXECUTABLE)
+  )
   const nodeMarker = quotePosixShell(
     joinRemotePath(host, directory, VSHUD_NODE_RUNTIME_MARKER_FILENAME)
   )
@@ -62,7 +71,8 @@ export function selectVshudSlotRuntimeCommand(
   const target = quotePosixShell(joinRemotePath(host, directory, VSHUD_BUILD_TARGET_FILENAME))
   return (
     // One compound command: launch chains it with && after cd.
-    `if [ -e ${nodeMarker} ]; then ${vshudNodeSlotRuntimeCommand(host, directory)}` +
+    `if [ -x ${standalone} ]; then vshud_runtime=${standalone}; vshud_runtime_flags=; ` +
+    `elif [ -e ${nodeMarker} ]; then ${vshudNodeSlotRuntimeCommand(host, directory)}` +
     `vshud_runtime_flags=${quotePosixShell(VSHUD_PINNED_NODE_FLAGS)}; ` +
     `elif [ -e ${target} ] || [ -e ${runtime} ]; then ` +
     `[ -x ${runtime} ] || exit 78; vshud_runtime=${runtime}; vshud_runtime_flags=; ` +

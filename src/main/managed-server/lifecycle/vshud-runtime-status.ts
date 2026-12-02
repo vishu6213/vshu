@@ -9,6 +9,7 @@ import {
 import { currentManagedVshudUpdateDeferral } from './vshud-managed-update-deferrals'
 import { findIncompleteManagedVshudMigration } from './vshud-managed-migration-status'
 import { collectManagedTerminalCensus } from './vshud-terminal-census-client'
+import { UNVERIFIABLE_VSHUD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/vshud-lifecycle/vshud-terminal-census'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { bundledManagedVshudVersion } from './vshud-managed-auto-update'
 import { availableManagedVshudUpdate } from './vshud-managed-update-decision'
@@ -17,7 +18,8 @@ import { availableManagedVshudUpdate } from './vshud-managed-update-decision'
 export async function getManagedVshudRuntimeStatus(
   userDataPath: string,
   selector: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  options: { terminalCensus?: boolean } = {}
 ): Promise<VshudManagedRuntimeStatus> {
   const { environment, deployment } = await requireManagedVshudEnvironment(userDataPath, selector)
   const { status, record, serverTarget } = await runTargetLifecycle(
@@ -40,7 +42,10 @@ export async function getManagedVshudRuntimeStatus(
         activatedAt: record.activatedAt,
         rollbackAvailable: Boolean(record.previous && record.snapshot),
         recovery: transaction ? managedRecoveryStatus(transaction) : null,
-        terminals: await collectManagedTerminalCensus(userDataPath, environment, record),
+        terminals:
+          options.terminalCensus === false
+            ? UNVERIFIABLE_VSHUD_TERMINAL_CENSUS
+            : await collectManagedTerminalCensus(userDataPath, environment, record),
         migration: migrationStatus(userDataPath, environment.id),
         deferredUpdate: currentManagedVshudUpdateDeferral(environment.id, record)
       }

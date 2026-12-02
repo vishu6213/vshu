@@ -1,10 +1,14 @@
+import { createHash } from 'node:crypto'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { getManagedVshudFenceEnvironmentId } from '../../../../shared/remote-runtime/ssh/managed-vshud-ssh-owner'
 import type { SshTarget } from '../../../../shared/remote-runtime/ssh/ssh-types'
-import type { VshudMigrationManifest } from '../../../../shared/vshud-migration/vshud-migration-manifest'
+import {
+  serializeVshudMigrationValue,
+  type VshudMigrationManifest
+} from '../../../../shared/vshud-migration/vshud-migration-manifest'
 import {
   closeTestStores,
   createSqliteTestStore
@@ -23,7 +27,11 @@ import {
 } from '../../../persistence/migrating-vshud-catalog/cutover-journals/vshud-migration-cutover-journal'
 import { assertVshudMigrationRequestFits } from '../catalog/vshud-migration-request-budget'
 import { createVshudMigrationManifest } from '../../../persistence/migrating-vshud-catalog/source/catalog/vshud-migration-manifest-export'
-import { MAX_VSHUD_MIGRATION_MANIFEST_BYTES } from '../../../../shared/vshud-migration/vshud-migration-manifest-validation'
+import {
+  MAX_VSHUD_MIGRATION_MANIFEST_BYTES,
+  parseVshudMigrationManifest
+} from '../../../../shared/vshud-migration/vshud-migration-manifest-validation'
+import { assertVshudMigrationManifestDigest } from '../../../vshud/migration/vshud-migration-manifest-digest'
 import { fenceVshudMigrationSource } from '../../../ssh/migration-source/vshud-migration-source-fence'
 import { SshTargetVshudClaims } from '../../../ssh/targets/ssh-target-vshud-claims'
 import { fakeVshudMigrationDestination as fakeDestination } from './testing/vshud-migration-destination-fake'
@@ -295,5 +303,53 @@ describe('migration cutover coordinator', () => {
       })
       expect(h.owner()).toBe('env-1')
     })
+  })
+
+  it('aborts by reference when a rolled-back parser stripped unknown fields from a newer manifest', async () => {
+    const h = await setup()
+    const cutover = h.journal()!
+    const { manifestSha256: _oldDigest, ...unsigned } = cutover.manifest
+    // Simulate a newer build signing an extra field that this build's parser drops on read.
+    const newerManifest = {
+      ...unsigned,
+      payload: { ...unsigned.payload, futureField: { version: 2 } }
+    }
+    const newerSha256 = createHash('sha256')
+      .update(serializeVshudMigrationValue(newerManifest))
+      .digest('hex')
+    const strippedManifest = parseVshudMigrationManifest({
+      ...newerManifest,
+      manifestSha256: newerSha256
+    })
+    await h.destination.stage(strippedManifest)
+    writeVshudMigrationSourceCutover(h.context.userDataPath, {
+      ...cutover,
+      phase: 'destination-staged',
+      manifestSha256: newerSha256,
+      manifest: strippedManifest
+    })
+    const rejectBadDigest =
+      <T>(real: (sent: VshudMigrationManifest) => Promise<T>) =>
+      async (sent: VshudMigrationManifest): Promise<T> => {
+        assertVshudMigrationManifestDigest(sent)
+        return real(sent)
+      }
+    h.destination.readState.mockImplementation(
+      rejectBadDigest(h.destination.readState.getMockImplementation()!)
+    )
+    h.destination.abort.mockImplementation(
+      rejectBadDigest(h.destination.abort.getMockImplementation()!)
+    )
+
+    await expect(abortVshudMigrationCutover(h.context, h.migrationId)).resolves.toEqual({
+      outcome: 'released',
+      evidence: 'catalog-absent'
+    })
+    expect(h.destination.abortByReference).toHaveBeenCalledWith(
+      expect.objectContaining({ migrationId: h.migrationId, manifestSha256: newerSha256 })
+    )
+    expect(h.destination.readState).not.toHaveBeenCalled()
+    expect(h.owner()).toBeNull()
+    expect(h.journal()).toBeUndefined()
   })
 })

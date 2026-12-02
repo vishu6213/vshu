@@ -98,7 +98,7 @@ export function VshuAccountHeader({
             </Badge>
           ) : null}
         </div>
-        <p className="truncate text-xs text-muted-foreground">{line}</p>
+        <p className="text-xs text-muted-foreground wrap-anywhere">{line}</p>
       </div>
       {children}
     </div>
@@ -168,6 +168,15 @@ export function VshuAccountSettingsPane(): React.JSX.Element {
           )}
           {connected ? null : <VshuSignInWaitNotice className="basis-full" />}
         </VshuAccountHeader>
+
+        {authStatus?.managedGate?.managed && (
+          <p className="text-settings-detail text-muted-foreground">
+            {t(
+              'auto.components.settings.vshuAccount.mdmManaged',
+              'Sign-in is required on this device by your organization.'
+            )}
+          </p>
+        )}
 
         {policy && (
           <div className="flex items-center gap-1 text-settings-detail text-muted-foreground">

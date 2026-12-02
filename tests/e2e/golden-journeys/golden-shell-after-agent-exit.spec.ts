@@ -14,6 +14,7 @@ import {
 import { waitForRestoredTerminalInputReady } from '../terminal/readiness/restored-terminal-input-readiness'
 import { focusActiveTerminalInput, waitForActivePanePtyId } from '../terminal/input/terminal'
 import { waitForTerminalOutput } from '../terminal/layout/terminal-pane-operations'
+import { createTerminalTabFromMenu } from '../terminal/layout/terminal-tab-menu'
 
 test.use({ launchEnv: getGoldenStubAgentLaunchEnv() })
 
@@ -38,12 +39,7 @@ test('opens a clean live shell after an agent exits', async ({ vshuPage }) => {
   await waitForTerminalOutput(vshuPage, GOLDEN_STUB_EXIT_MARKER, 15_000)
 
   const tabsBeforeShell = await vshuPage.locator('[data-testid="sortable-tab"]').count()
-  await vshuPage.getByRole('button', { name: 'New tab' }).click({ force: true })
-  await vshuPage
-    .getByRole('menu')
-    .getByRole('button', { name: /New Terminal/i })
-    .first()
-    .click({ force: true })
+  await createTerminalTabFromMenu(vshuPage)
   await expect(vshuPage.locator('[data-testid="sortable-tab"]')).toHaveCount(tabsBeforeShell + 1)
   const shellPtyId = await waitForActivePanePtyId(vshuPage)
   // A bound pane can precede transport readiness; wait or marker keystrokes may be dropped.

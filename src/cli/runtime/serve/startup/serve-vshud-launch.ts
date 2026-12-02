@@ -17,7 +17,10 @@ import {
   vshudServeArgs,
   type ServeVshuAppArgs
 } from '../../../../shared/remote-runtime/serve-supervisor/vshud-serve-argv'
-import { VSHU_SERVE_APPIMAGE_ENV } from '../../../../shared/remote-runtime/serve-supervisor/vshud-server-launch-env'
+import {
+  VSHU_SERVE_APPIMAGE_ENV,
+  VSHU_SERVE_DESKTOP_PROFILE_ENV
+} from '../../../../shared/remote-runtime/serve-supervisor/vshud-server-launch-env'
 import { SPEECH_RECOGNIZER_DIR_ENV } from '../../../../shared/speech/native-recognizer/speech-recognizer-package'
 import { VSHU_SERVE_SUPERVISED_ENV } from '../../../../shared/remote-runtime/serve-supervisor/serve-supervised-terminal-durability'
 
@@ -94,6 +97,8 @@ export function serveWithVshud(
       // Always set: a value inherited from an Vshu terminal would name another install's copy.
       [SPEECH_RECOGNIZER_DIR_ENV]: speechRecognizerDir ?? '',
       [VSHU_SERVE_APPIMAGE_ENV]: appImagePath ?? '',
+      // Shares the desktop's profile, so it must ask like the desktop, never grant on its own.
+      [VSHU_SERVE_DESKTOP_PROFILE_ENV]: '1',
       // A service manager restarts this server, so it must not run terminals that die with it.
       [VSHU_SERVE_SUPERVISED_ENV]: args.supervise === true ? '1' : ''
     }

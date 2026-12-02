@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import {
-  isVshudUncountedTerminalsDeferral,
+  vshudUpdateAnywayConfirmation,
   VSHUD_RECOVERY_CHANGED_STATE_CODE,
-  VSHUD_UPDATE_TERMINALS_RUNNING_CODE,
-  type VshudManagedDeferral,
   type VshudManagedPastLiveTerminals,
   type VshudManagedRuntimeStatus
 } from '../../../../../../shared/remote-runtime/vshud-lifecycle/vshud-managed-runtime'
@@ -39,19 +37,6 @@ export type ManagedServerLifecycle = {
   setConfirmingRestore: (value: boolean) => void
   loadStatus: () => Promise<void>
   run: (action: ManagedServerAction) => Promise<void>
-}
-
-/** The confirmation an Update anyway needs, or null when force cannot pass this result. */
-function forceableTerminalsDeferral(
-  result: { outcome: string } | VshudManagedDeferral
-): 'counted' | 'uncounted' | null {
-  if (result.outcome !== 'deferred' || !('code' in result) || result.forceable !== true) {
-    return null
-  }
-  if (result.code === VSHUD_UPDATE_TERMINALS_RUNNING_CODE) {
-    return 'counted'
-  }
-  return isVshudUncountedTerminalsDeferral(result.code) ? 'uncounted' : null
 }
 
 function outcomeMessage(result: Parameters<typeof managedServerOutcomeLabel>[0]): string | null {
@@ -153,7 +138,7 @@ export function useManagedServerLifecycle({
                 : action === 'forget'
                   ? await api.forget(selector)
                   : await api.cancelStop(selector)
-      const forceable = action === 'update' ? forceableTerminalsDeferral(result) : null
+      const forceable = action === 'update' ? vshudUpdateAnywayConfirmation(result) : null
       const message = forceable ? null : outcomeMessage(result)
       if (mountedRef.current) {
         if (forceable) {

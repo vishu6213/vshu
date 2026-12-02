@@ -15,7 +15,7 @@ export function encodeMcpEnvPairs(env: Readonly<Record<string, string>>): string
 
 /**
  * The guest wrapper, run as `bash -c <script> vshu-mcp-env <launcher> <id> <agent> <workspace>
- * <command> <args…>` (workspace empty for none). It has no single quote or newline, so every shell
+ * <command> <args…>` (workspace empty for none, which the launch chose the server by). It has no single quote or newline, so every shell
  * and config format carries it as one literal string.
  */
 export const MCP_ENV_WRAPPER_SCRIPT = [
@@ -26,8 +26,9 @@ export const MCP_ENV_WRAPPER_SCRIPT = [
   'set +x',
   '__vshu_l=$1 __vshu_i=$2 __vshu_a=$3 __vshu_w=$4',
   'shift 4',
-  '__vshu_e=0 __vshu_pairs=()',
-  `while IFS= read -r -d "" __vshu_p; do if [ "$__vshu_p" = ${MCP_ENV_END} ]; then __vshu_e=1; else __vshu_pairs+=("$__vshu_p"); fi; done < <("$__vshu_l" mcp env "$__vshu_i" --agent "$__vshu_a" \${__vshu_w:+--workspace "$__vshu_w"} </dev/null)`,
+  '__vshu_e=0 __vshu_pairs=() __vshu_ws=(--outside-workspace)',
+  '[ -z "$__vshu_w" ] || __vshu_ws=(--workspace "$__vshu_w")',
+  `while IFS= read -r -d "" __vshu_p; do if [ "$__vshu_p" = ${MCP_ENV_END} ]; then __vshu_e=1; else __vshu_pairs+=("$__vshu_p"); fi; done < <("$__vshu_l" mcp env "$__vshu_i" --agent "$__vshu_a" "\${__vshu_ws[@]}" </dev/null)`,
   '[ "$__vshu_e" = 1 ] || { echo "Vshu could not read this MCP server environment." >&2; exit 1; }',
   '[ "${#__vshu_pairs[@]}" = 0 ] || export "${__vshu_pairs[@]}"',
   'exec "$@"'

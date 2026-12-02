@@ -31,11 +31,6 @@ export type LookStep = { position: number } & (
     }
 )
 
-/** A bot's commands name Vshu's CLI through a shell default; the owner knows it as `vshu`. */
-export function withPlainVshuCli(text: string): string {
-  return text.replaceAll('"${VSHU_CLI_COMMAND:-vshu}"', 'vshu')
-}
-
 /** Shown while a look runs; older steps scroll off. */
 export const LOOK_STEPS_SHOWN = 8
 

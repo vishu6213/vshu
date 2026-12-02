@@ -207,6 +207,8 @@ export type TypingDiagnosticBridge = {
   start: () => string
   stop: () => string
   report: () => TypingLatencyReport
+  /** Await before report() so long frames carry main-process window state. */
+  settled: () => Promise<void>
 }
 
 type TypingDiagnosticWindow = Window & { __vshuTypingDiagnostic?: TypingDiagnosticBridge }
@@ -219,5 +221,13 @@ export function installTypingLatencyDiagnostic(): void {
   if (target.__vshuTypingDiagnostic) {
     return
   }
-  target.__vshuTypingDiagnostic = { start: startProbe, stop: stopProbe, report: reportProbe }
+  target.__vshuTypingDiagnostic = {
+    start: startProbe,
+    stop: stopProbe,
+    report: reportProbe,
+    settled: () => {
+      active?.longTasks.flush()
+      return (active ?? lastState)?.longTasks.settled() ?? Promise.resolve()
+    }
+  }
 }

@@ -11,7 +11,11 @@ import type {
 } from '../../../../shared/remote-runtime/vshud-lifecycle/vshud-managed-runtime'
 
 export type ManagedServerActions = {
-  status: (selector: string) => Promise<VshudManagedRuntimeStatus>
+  /** `terminalCensus: false` reports terminals as uncounted instead of asking the server. */
+  status: (
+    selector: string,
+    options?: { terminalCensus?: boolean }
+  ) => Promise<VshudManagedRuntimeStatus>
   update: (
     selector: string,
     force: boolean,

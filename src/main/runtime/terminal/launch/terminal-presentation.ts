@@ -11,7 +11,7 @@ export function createTerminalRevealWarning(handle: string, error?: unknown): st
       : `Vshu could not make it discoverable.${reason}`
   return [
     `Terminal ${handle} is running, but ${status}`,
-    `Run \`vshu terminal focus --terminal ${handle}\` to reveal and focus it.`
+    `Run \`vshu terminal switch --terminal ${handle}\` to ask Vshu to show it.`
   ].join(' ')
 }
 

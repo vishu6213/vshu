@@ -45,3 +45,14 @@ export function showFileLinkUnresolvedToast(pathText: string): void {
     )
   )
 }
+
+/** An explicit "Open in Vshu Browser" that showed no page; it never falls back to the editor silently. */
+export function showFileVshuBrowserOpenFailureToast(filePath: string): void {
+  toast.error(
+    translate(
+      'components.native-chat.fileLinks.vshuBrowserFailed',
+      "Couldn't open {{value0}} in the Vshu Browser",
+      { value0: filePath.split(/[\\/]/).pop() || filePath }
+    )
+  )
+}

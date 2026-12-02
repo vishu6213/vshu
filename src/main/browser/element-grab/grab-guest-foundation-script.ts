@@ -1,16 +1,7 @@
 export const GRAB_GUEST_FOUNDATION_SCRIPT = `(function() {
   'use strict';
 
-  // Replace page-supplied grab state so extraction uses the newly installed implementation.
-  if (window.__vshuGrab) {
-    try {
-      if (typeof window.__vshuGrab.cleanup === 'function') {
-        window.__vshuGrab.cleanup();
-      }
-    } catch(e) {}
-    delete window.__vshuGrab;
-  }
-
+  // Picker state lives only in this closure; the private preload holds the returned control.
   var BUDGET = {
     textSnippetMaxLength: 200,
     nearbyTextEntryMaxLength: 200,

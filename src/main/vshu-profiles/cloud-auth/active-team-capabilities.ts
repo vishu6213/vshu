@@ -3,9 +3,12 @@ import {
   getGoverningTeamCapabilities,
   type VshuCloudTeamFeatureFlag
 } from '../../../shared/vshu-profiles/vshu-cloud-team-policy'
+import type { VshuManagedAuthGateState } from '../../../shared/vshu-profiles/vshu-managed-policy'
+import { evaluateManagedAuthGate } from '../../../shared/vshu-profiles/vshu-managed-auth-gate'
 import type { VshuProfileSummary } from '../../../shared/vshu-profiles/vshu-profiles'
 import type { VshuCloudSession } from '../cloud-session/profile-cloud-session-store'
 import { sessionBelongsToProfile } from '../cloud-session/profile-cloud-session-identity'
+import { getManagedPolicyState } from '../managed-policy/managed-policy-state'
 
 type ActiveTeamProfile = {
   root: string
@@ -118,7 +121,46 @@ export function onTeamCapabilitiesInvalidated(listener: () => void): () => void 
   }
 }
 
+export function getActiveManagedAuthGate(now = Date.now()): VshuManagedAuthGateState | undefined {
+  const loadState = getManagedPolicyState()
+  if (loadState.status === 'none') {
+    return undefined
+  }
+  const session = getActiveCloudSession()
+  const cloud = active?.profile.cloud
+  return evaluateManagedAuthGate(
+    loadState,
+    {
+      state: cloud && session ? 'connected' : cloud ? 'reconnect-required' : 'local',
+      cloud,
+      organizations: session?.organizations,
+      capabilities: session?.capabilities
+    },
+    now
+  )
+}
+
+export function isActiveManagedAuthBlocked(now = Date.now()): boolean {
+  return getActiveManagedAuthGate(now)?.blocked === true
+}
+
+/** Epoch ms when the active managed session's offline grace window expires, if currently unblocked. */
+export function getActiveManagedOfflineGraceExpiryAt(now = Date.now()): number | undefined {
+  const gate = getActiveManagedAuthGate(now)
+  if (!gate || gate.blocked) {
+    return undefined
+  }
+  const refreshedAt = getActiveCloudSession()?.capabilities?.refreshedAt
+  if (typeof refreshedAt !== 'number' || !Number.isFinite(refreshedAt)) {
+    return undefined
+  }
+  return refreshedAt + gate.offlineGraceHours * 60 * 60 * 1000
+}
+
 export function isTeamFeatureBlocked(flag: VshuCloudTeamFeatureFlag): boolean {
+  if (isActiveManagedAuthBlocked()) {
+    return true
+  }
   return getActiveTeamCapabilities()?.flags[flag] === false
 }
 

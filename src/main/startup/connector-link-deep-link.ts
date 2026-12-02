@@ -1,30 +1,11 @@
 // vshu://<linear|github>/link?t=<result>: a connect trip's "Open Vshu", read in main. Kept out of
 // src/shared because it checks the result against the cloud contract, which the CLI build cannot reach.
 import { CONNECTOR_CONNECT_CODE_PATTERN } from '../../../cloud/packages/connector-contract/src/connect-messages'
-import type { ConnectorLinkDeepLink, ConnectorLinkSource } from '../../shared/bot-deep-link'
-import { CONNECTOR_CONNECT_SOURCES } from '../../shared/connectors/connector-cloud-contract'
-
-function isConnectorLinkSource(value: string): value is ConnectorLinkSource {
-  return CONNECTOR_CONNECT_SOURCES.some((source) => source === value)
-}
+import { parseConnectorLinkUrl, type ConnectorLinkDeepLink } from '../../shared/bot-deep-link'
 
 export function parseConnectorLinkDeepLink(value: string): ConnectorLinkDeepLink | null {
-  let url: URL
-  try {
-    url = new URL(value.trim())
-  } catch {
-    return null
-  }
-  const source = url.host
-  if (
-    url.protocol !== 'vshu:' ||
-    !isConnectorLinkSource(source) ||
-    !/^\/link\/?$/.test(url.pathname)
-  ) {
-    return null
-  }
-  const token = url.searchParams.get('t')
-  return token !== null && CONNECTOR_CONNECT_CODE_PATTERN.test(token) ? { source, token } : null
+  const link = parseConnectorLinkUrl(value)
+  return link && CONNECTOR_CONNECT_CODE_PATTERN.test(link.token) ? link : null
 }
 
 export function formatConnectorLinkDeepLink({ source, token }: ConnectorLinkDeepLink): string {

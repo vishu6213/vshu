@@ -1,5 +1,6 @@
 import type { Repo } from '../../repository/repo-types'
 import { quoteStartupArg } from '../../agent-launch/startup/tui-agent-startup-shell'
+import { VSHU_CLI_SHELL_LAUNCHER } from '../../cli/vshu-cli-display-command'
 
 export function projectGroupSetupExample(
   repos: readonly Pick<Repo, 'id' | 'displayName'>[],
@@ -8,7 +9,7 @@ export function projectGroupSetupExample(
   const windows = platform === 'win32'
   const comment = windows ? 'REM' : '#'
   const shell = windows ? 'cmd' : 'posix'
-  const command = windows ? 'vshu' : '"${VSHU_CLI_COMMAND:-vshu}"'
+  const command = windows ? 'vshu' : VSHU_CLI_SHELL_LAUNCHER
   const workspaceName = windows ? '"%VSHU_WORKSPACE_NAME%"' : '"$VSHU_WORKSPACE_NAME"'
   return [
     `${comment} Repo IDs are local to this machine; review them before sharing this script.`,

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { VSHU_CLI_SKILL_NAME } from '@/lib/skills/installation/agent-feature-skill-names'
 import { BROWSER_USE_ENABLED_STORAGE_KEY } from '@/lib/browser/browser-use-setup-state'
 import {
@@ -9,8 +9,11 @@ import { useActiveProjectSkillRuntime } from '@/hooks/skills/runtime/useActivePr
 import { cn } from '@/lib/class-names'
 import { useAppStore } from '../../../../store/index'
 import '../../../../../../shared/vshu-profiles/constants'
+import { VSHU_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../../shared/vshu-profiles/vshu-cloud-team-policy'
+import { useVshuTeamFeatureBlocked } from '@/lib/vshu-team-policy'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { BROWSER_FAMILY_LABELS } from '../../../../../../shared/browser/browser-family-labels'
+import { SettingsRow } from '../../form-controls/SettingsFormControls'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { matchesSettingsSearch } from '../../search/settings-search'
 import {
@@ -31,25 +34,42 @@ type BrowserUseSetupProps = {
   onOpenComputerUse?: () => void
 }
 
-export function BrowserUseSetup({
+export function BrowserUseSetup(props: BrowserUseSetupProps): React.JSX.Element {
+  const t = useTranslate()
+  const blocked = useVshuTeamFeatureBlocked(VSHU_CLOUD_TEAM_POLICY_FLAGS.browserUse)
+  if (blocked) {
+    return (
+      <div id={BROWSER_USE_SETTINGS_TARGET_ID}>
+        <SettingsRow
+          label={t('settings.browserUse.teamDisabled', 'Browser Use is turned off by your team.')}
+          control={null}
+        />
+      </div>
+    )
+  }
+  return <BrowserUseSetupContent {...props} />
+}
+
+function BrowserUseSetupContent({
   hostId,
   onConfigureMoreBrowsers,
   onOpenComputerUse
 }: BrowserUseSetupProps): React.JSX.Element {
   const t = useTranslate()
+  const computerUseBlocked = useVshuTeamFeatureBlocked(VSHU_CLOUD_TEAM_POLICY_FLAGS.computerUse)
   const searchQuery = useAppStore((s) => s.settingsSearchQuery)
   const browserSessionProfiles = useAppStore((s) => s.browserSessionProfiles)
   const fetchBrowserSessionProfiles = useAppStore((s) => s.fetchBrowserSessionProfiles)
   const browserSessionImportState = useAppStore((s) => s.browserSessionImportState)
+  const settings = useAppStore((s) => s.settings)
+  const updateSettings = useAppStore((s) => s.updateSettings)
 
   const skillRuntime = useActiveProjectSkillRuntime(hostId)
 
-  const [browserUseEnabled, setBrowserUseEnabled] = useState<boolean>(() => {
-    return localStorage.getItem(BROWSER_USE_ENABLED_STORAGE_KEY) === '1'
-  })
+  const browserUseEnabled = settings?.agentBrowserUseEnabled !== false
 
   const toggleBrowserUse = (value: boolean): void => {
-    setBrowserUseEnabled(value)
+    void updateSettings({ agentBrowserUseEnabled: value })
     localStorage.setItem(BROWSER_USE_ENABLED_STORAGE_KEY, value ? '1' : '0')
     if (value) {
       useAppStore.getState().recordFeatureInteraction('agent-browser-setup')
@@ -150,7 +170,7 @@ export function BrowserUseSetup({
         </div>
       </div>
 
-      {onOpenComputerUse ? (
+      {onOpenComputerUse && !computerUseBlocked ? (
         <BrowserUseComputerUseNotice onOpenComputerUse={onOpenComputerUse} />
       ) : null}
 

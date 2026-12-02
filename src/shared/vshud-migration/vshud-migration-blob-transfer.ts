@@ -1,6 +1,7 @@
 /** Opaque migration blobs travel beside the signed catalog. Gate each kind by its destination capability:
  * older destinations drop unknown kinds, so clients must refuse before staging. */
 import { z } from 'zod'
+import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import {
   VSHUD_MIGRATION_SCROLLBACK_CHUNK_BYTES,
   VshudMigrationChunkBase64Schema,
@@ -90,34 +91,38 @@ export const VSHUD_MIGRATION_DESTINATION_BLOB_KIND_UNSUPPORTED =
 // Windows refuses these as file names whatever the extension, so a key must never be one.
 const WINDOWS_RESERVED_FILE_NAME = /^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\..*)?$/i
 
-export const VshudMigrationBlobDescriptorSchema = z
-  .object({
-    blobKind: z.enum(VSHUD_MIGRATION_BLOB_KINDS),
-    key: z.string().max(256),
-    sha256: VshudMigrationDigestSchema,
-    byteLength: z.number().int().min(1)
-  })
-  .superRefine((value, context) => {
-    const contract = VSHUD_MIGRATION_BLOB_KIND_CONTRACTS[value.blobKind]
-    if (!contract.key.test(value.key) || WINDOWS_RESERVED_FILE_NAME.test(value.key)) {
-      context.addIssue({
-        code: 'custom',
-        message: 'vshud_migration_blob_key_invalid'
-      })
-    }
-    if (value.byteLength > contract.maxBytes) {
-      context.addIssue({ code: 'custom', message: 'vshud_migration_blob_too_large' })
-    }
-  })
+export const VshudMigrationBlobDescriptorSchema = lazyZodSchema(() =>
+  z
+    .object({
+      blobKind: z.enum(VSHUD_MIGRATION_BLOB_KINDS),
+      key: z.string().max(256),
+      sha256: VshudMigrationDigestSchema,
+      byteLength: z.number().int().min(1)
+    })
+    .superRefine((value, context) => {
+      const contract = VSHUD_MIGRATION_BLOB_KIND_CONTRACTS[value.blobKind]
+      if (!contract.key.test(value.key) || WINDOWS_RESERVED_FILE_NAME.test(value.key)) {
+        context.addIssue({
+          code: 'custom',
+          message: 'vshud_migration_blob_key_invalid'
+        })
+      }
+      if (value.byteLength > contract.maxBytes) {
+        context.addIssue({ code: 'custom', message: 'vshud_migration_blob_too_large' })
+      }
+    })
+)
 
 // Not strict: an older host must ignore optional fields a newer client adds.
-export const VshudMigrationBlobChunkRequestSchema = z.object({
-  migrationId: VshudMigrationIdentitySchema,
-  manifestSha256: VshudMigrationDigestSchema,
-  blob: VshudMigrationBlobDescriptorSchema,
-  offset: z.number().int().nonnegative().max(MAX_VSHUD_MIGRATION_BLOB_TOTAL_BYTES),
-  bytesBase64: VshudMigrationChunkBase64Schema
-})
+export const VshudMigrationBlobChunkRequestSchema = lazyZodSchema(() =>
+  z.object({
+    migrationId: VshudMigrationIdentitySchema,
+    manifestSha256: VshudMigrationDigestSchema,
+    blob: VshudMigrationBlobDescriptorSchema,
+    offset: z.number().int().nonnegative().max(MAX_VSHUD_MIGRATION_BLOB_TOTAL_BYTES),
+    bytesBase64: VshudMigrationChunkBase64Schema
+  })
+)
 
 export type VshudMigrationBlobChunkRequest = z.infer<typeof VshudMigrationBlobChunkRequestSchema>
 

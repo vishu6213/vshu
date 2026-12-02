@@ -1,9 +1,7 @@
 import { defineMethod, defineStreamingMethod, type RpcContext } from '../core'
 import { rpcCallerOperationKey } from '../callers/rpc-caller-identity'
-import {
-  getVshuServerSignIn,
-  type VshuServerSignIn
-} from '../../../vshu-profiles/vshu-server-sign-in'
+import type { VshuServerSignIn } from '../../../vshu-profiles/vshu-server-sign-in'
+import { resolveVshuServerSignIn } from '../../../vshu-profiles/vshu-server-sign-in-slot'
 import {
   VshuAccountSelectOrgParams,
   VshuAccountSignInCompleteParams,
@@ -16,8 +14,8 @@ import {
 // Per-process counter: same-millisecond subscriptions must not evict each other's cleanup.
 let subscriptionSeq = 0
 
-function server(): VshuServerSignIn {
-  const installed = getVshuServerSignIn()
+async function server(): Promise<VshuServerSignIn> {
+  const installed = await resolveVshuServerSignIn()
   if (!installed) {
     throw new Error('Signing in to Vshu is not available on this host. Update Vshu on it.')
   }
@@ -37,14 +35,14 @@ export const VSHU_ACCOUNT_METHODS = [
     name: 'vshuAccount.status',
     permission: 'workspace',
     params: null,
-    handler: async () => server().status()
+    handler: async () => (await server()).status()
   }),
   defineMethod({
     name: 'vshuAccount.signIn.start',
     permission: 'workspace',
     params: VshuAccountSignInStartParams,
     handler: async ({ switchAccount, approveInBrowser }, ctx) =>
-      server().startSignIn(flowOwner(ctx), switchAccount ? 'switch-account' : 'sign-in', {
+      (await server()).startSignIn(flowOwner(ctx), switchAccount ? 'switch-account' : 'sign-in', {
         approveInBrowser
       })
   }),
@@ -53,39 +51,39 @@ export const VSHU_ACCOUNT_METHODS = [
     permission: 'workspace',
     params: VshuAccountSignInWaitParams,
     handler: async ({ flowId, afterRevision }, ctx) =>
-      server().waitSignIn(flowOwner(ctx), flowId, afterRevision, ctx.signal)
+      (await server()).waitSignIn(flowOwner(ctx), flowId, afterRevision, ctx.signal)
   }),
   defineMethod({
     name: 'vshuAccount.signIn.complete',
     permission: 'workspace',
     params: VshuAccountSignInCompleteParams,
     handler: async ({ flowId, code, state, redirectUri }, ctx) =>
-      server().completeSignIn(flowOwner(ctx), flowId, { code, state, redirectUri })
+      (await server()).completeSignIn(flowOwner(ctx), flowId, { code, state, redirectUri })
   }),
   defineMethod({
     name: 'vshuAccount.signIn.cancel',
     permission: 'workspace',
     params: VshuAccountSignInFlowParams,
-    handler: async ({ flowId }, ctx) => server().cancelSignIn(flowOwner(ctx), flowId)
+    handler: async ({ flowId }, ctx) => (await server()).cancelSignIn(flowOwner(ctx), flowId)
   }),
   defineMethod({
     name: 'vshuAccount.selectOrg',
     permission: 'workspace',
     params: VshuAccountSelectOrgParams,
-    handler: async ({ orgId }) => server().selectOrg(orgId)
+    handler: async ({ orgId }) => (await server()).selectOrg(orgId)
   }),
   defineMethod({
     name: 'vshuAccount.signOut',
     permission: 'workspace',
     params: null,
-    handler: async () => server().signOut()
+    handler: async () => (await server()).signOut()
   }),
   defineStreamingMethod({
     name: 'vshuAccount.subscribe',
     permission: 'workspace',
     params: null,
     handler: async (_params, { runtime, connectionId }, emit) => {
-      const account = server()
+      const account = await server()
       await new Promise<void>((resolve) => {
         const unsubscribe = account.onChanged((status) => emit({ type: 'status', status }))
         const subscriptionId = `vshu-account-${connectionId ?? 'inproc'}-${++subscriptionSeq}`

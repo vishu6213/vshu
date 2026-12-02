@@ -50,6 +50,31 @@ const UNREADABLE: WslVshudIncumbent = {
   releaseAdmission: async () => {}
 }
 
+/** An incumbent never woken has no daemon to ask; say which check stopped it, not that the daemon was silent. */
+function unreadableBecause(because: string): WslVshudIncumbent {
+  const census = {
+    ...UNVERIFIABLE_VSHUD_TERMINAL_CENSUS,
+    unansweredBecause: because
+  }
+  return { ...UNREADABLE, census, recount: async () => census }
+}
+
+function wakeBlockedReason(
+  wake: Awaited<ReturnType<typeof wakeStoppedManagedVshud>>,
+  version: string
+): string | null {
+  if (wake.outcome === 'unverifiable') {
+    return (
+      `Vshu could not tell whether vshud ${version} is still running on the host: its PID ` +
+      'check was inconclusive, or another process still runs that build.'
+    )
+  }
+  if (wake.outcome === 'fenced') {
+    return 'Another launch or update holds the activation lock on the host.'
+  }
+  return wake.outcome === 'recovery-refused' ? wake.reason : null
+}
+
 export type WslVshudIncumbentDependencies = {
   wake: typeof wakeStoppedManagedVshud
   probe: typeof probeActiveVshudReadiness
@@ -102,7 +127,8 @@ export async function readWslVshudIncumbent(
         }
       )
     } else {
-      return UNREADABLE
+      const because = wakeBlockedReason(wake, record.active)
+      return because ? unreadableBecause(because) : UNREADABLE
     }
   } catch {
     return UNREADABLE

@@ -108,10 +108,14 @@ export function approvalsAtVshuEntries(
 }
 
 // Positional keys may hold removed user hooks' approvals; only recognize known Vshu hashes.
-export function readKnownVshuHashes(home: CodexHookHome, command: string): CodexHookHashes[] {
+export function readKnownVshuHashes(
+  home: CodexHookHome,
+  command: string,
+  everyKnown: CodexHookHashes[] = readEveryKnownCodexHookHashes()
+): CodexHookHashes[] {
   return [
     computeVshuCodexHookHashes(command),
-    ...readEveryKnownCodexHookHashes(),
+    ...everyKnown,
     ...readLedgerVshuHashes(home.homePath, command, MANAGED_HOOK_TIMEOUT_SECONDS)
   ]
 }

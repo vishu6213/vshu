@@ -18,8 +18,10 @@ const {
 const { verifyPackagedVshudTemplate } = require('./verify-packaged-vshud-template.cjs')
 const {
   compactPackagedVshudRipgrep,
+  resealSignedDarwinPackagedRipgrep,
   resealSignedPackagedRipgrep
 } = require('./compact-packaged-vshud-ripgrep.cjs')
+const { compactPackagedVshudTemplate } = require('./compact-packaged-vshud-template.cjs')
 const {
   referencePackagedVshudBrowser,
   resealSignedPackagedBrowser
@@ -122,17 +124,29 @@ async function finalizePackagedVshudTemplate(resourcesDir, options) {
       throw new Error(`Packaged app is missing the vshud deployment template: ${templateDir}`)
     }
     console.log('[packaged-vshud-template] skipped: this build ships no vshud template')
-    return
+    return { signedDarwinRipgrep: false }
   }
+  // Deduplicate byte-identical ripgrep (including darwin-*) before macOS signing rewrites Mach-O bytes.
+  compactPackagedVshudRipgrep(resourcesDir)
+  let signedDarwinRipgrep = false
   if (platform === 'darwin') {
+    for (const rgArch of ['darwin-x64', 'darwin-arm64']) {
+      const rgPath = join(resourcesDir, 'ripgrep', rgArch, 'rg')
+      if (existsSync(rgPath)) {
+        await signMacBinary(rgPath)
+        signedDarwinRipgrep = true
+      }
+    }
+    resealSignedDarwinPackagedRipgrep(resourcesDir)
     const machO = findVshudTemplateMachOFiles(templateDir)
     for (const path of machO) {
       await signMacBinary(join(templateDir, ...path.split('/')))
     }
     resealVshudTemplateManifest(templateDir, machO)
   }
-  compactPackagedVshudRipgrep(resourcesDir)
   referencePackagedVshudBrowser(resourcesDir)
+  compactPackagedVshudTemplate(resourcesDir)
+  return { signedDarwinRipgrep }
 }
 
 /** `inner-signing-list.txt` lines are app-relative Windows paths; keep the template's. */

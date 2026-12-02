@@ -47,7 +47,17 @@ export function resolveTerminalOrchestrationCliCommand(args: {
   return worktreePath && isWslUncPath(worktreePath) ? 'vshu-ide' : 'vshu'
 }
 
-export function resolveRuntimeTerminalOrchestrationCliCommand(
+export type OrchestrationCliTarget = {
+  cliCommand: OrchestrationCliCommand
+  runsOnNativeWindows: boolean
+}
+
+const UNRESOLVED_TERMINAL_CLI_TARGET: OrchestrationCliTarget = {
+  cliCommand: 'vshu',
+  runsOnNativeWindows: false
+}
+
+export function resolveRuntimeTerminalOrchestrationCliTarget(
   handle: string,
   source: {
     resolvePtyId: (handle: string) => string | null | undefined
@@ -56,26 +66,42 @@ export function resolveRuntimeTerminalOrchestrationCliCommand(
       pty: RuntimePtyWorktreeRecord
     ) => ProjectExecutionRuntimeResolution | undefined
   }
-): OrchestrationCliCommand {
+): OrchestrationCliTarget {
   // A structured session runs in this process: it is told what the structured mail lane types.
   if (isStructuredWorkerHandle(handle) || parseVshuSessionAddress(handle)) {
-    return localOrchestrationCliCommand()
+    return {
+      cliCommand: localOrchestrationCliCommand(),
+      runsOnNativeWindows: process.platform === 'win32'
+    }
   }
   let pty: RuntimePtyWorktreeRecord | null = null
   try {
     const ptyId = source.resolvePtyId(handle)
     pty = ptyId ? (source.getPty(ptyId) ?? null) : null
   } catch {
-    return 'vshu'
+    return UNRESOLVED_TERMINAL_CLI_TARGET
   }
   if (!pty) {
-    return 'vshu'
+    return UNRESOLVED_TERMINAL_CLI_TARGET
   }
-  return resolveTerminalOrchestrationCliCommand({
+  const terminal = {
     connectionId: pty.connectionId,
     isWsl: pty.isWsl,
     worktreeId: pty.worktreeId,
-    runtimeCliCommand: runtimeOrchestrationCliCommand(),
     getProjectRuntime: () => source.getProjectRuntime(pty)
+  }
+  const cliCommand = resolveTerminalOrchestrationCliCommand({
+    ...terminal,
+    runtimeCliCommand: runtimeOrchestrationCliCommand()
   })
+  return {
+    cliCommand,
+    // Native means this host, not SSH or WSL; dev builds name every pane vshu-dev, so WSL is resolved without it.
+    runsOnNativeWindows:
+      process.platform === 'win32' &&
+      !pty.connectionId &&
+      (cliCommand === 'vshu-dev'
+        ? resolveTerminalOrchestrationCliCommand(terminal)
+        : cliCommand) === 'vshu'
+  }
 }

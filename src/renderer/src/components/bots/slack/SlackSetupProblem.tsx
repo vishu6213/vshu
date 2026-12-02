@@ -53,6 +53,7 @@ export function slackSetupProblem(
         : null
     case 'checking':
     case 'pick':
+    case 'prepare':
     case 'token':
     case 'setting-up':
     case 'ready':
@@ -114,7 +115,7 @@ function problemWords(
         }),
         next: t(
           'bots.slack.problem.reconnectingNext',
-          'Slack setup starts again by itself once {{host}} is back. You don’t need to start over or paste a token.',
+          'Vshu will check Slack again once {{host}} is back.',
           { host: hostName }
         )
       }
@@ -123,7 +124,7 @@ function problemWords(
         headline: t('bots.slack.problem.offline', 'Vshu can’t reach {{host}}.', { host: hostName }),
         next: t(
           'bots.slack.problem.offlineNext',
-          'Check that Vshu is running on {{host}}, then reconnect. Slack setup starts again once {{host}} is back.',
+          'Check that Vshu is running on {{host}}, then reconnect. Vshu will check Slack again once {{host}} is back.',
           { host: hostName }
         )
       }

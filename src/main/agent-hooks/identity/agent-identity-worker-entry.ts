@@ -2,19 +2,11 @@ import { randomUUID } from 'node:crypto'
 import { parentPort } from 'node:worker_threads'
 
 import SyncDatabase from '../../sqlite/sync-database'
+import { SqliteIdleShrinkTimer } from '../../sqlite/row-cache/sqlite-idle-shrink-timer'
 import { hardenSqliteDatabaseFiles } from '../../sqlite/harden-database-files'
-import {
-  createVshuSessionId,
-  isVshuSessionId,
-  type VshuSessionId
-} from '../../../shared/agent-session/identity/vshu-session-address'
+import * as VshuAddress from '../../../shared/agent-session/identity/vshu-session-address'
 import type { AgentProviderKey } from './agent-provider-key'
-import {
-  REVERSE_LOOKUP_UNAVAILABLE,
-  type AgentIdentityWorkerRequest,
-  type AgentIdentityWorkerResponse,
-  type ReverseLookupUnavailable
-} from './agent-identity-worker-protocol'
+import * as Protocol from './agent-identity-worker-protocol'
 import { installWorkerSendLedger } from '../../worker-threads/worker-send-ledger'
 
 installWorkerSendLedger('vshu-agent-identity')
@@ -57,9 +49,7 @@ function querySql(column: ReverseLookupColumn, index: string): string {
        WHERE provider_session_id = ? LIMIT ${PROVIDER_SESSION_ID_MATCH_LIMIT}`
 }
 
-function quoteIdentifier(name: string): string {
-  return `"${name.replaceAll('"', '""')}"`
-}
+const quoteIdentifier = (name: string): string => `"${name.replaceAll('"', '""')}"`
 
 /** The reverse queries a provider-links table can answer by index search, never by a scan of
  *  every link. A candidate leads with the requested ordinary column under BINARY collation, and
@@ -149,7 +139,7 @@ function escapeRegExp(text: string): string {
  *  an unreadable one throws so ids stay unavailable. A linked key is never relinked. Runs only in
  *  this worker, off the hook server's thread. */
 export class AgentIdentityStore {
-  private readonly db: SyncDatabase
+  readonly db: SyncDatabase
   /** A newer build's file: existing ids resolve, nothing is minted. */
   readonly readOnly: boolean
 
@@ -170,21 +160,21 @@ export class AgentIdentityStore {
     })
   }
 
-  lookup(key: AgentProviderKey): VshuSessionId | null {
+  lookup(key: AgentProviderKey): VshuAddress.VshuSessionId | null {
     const row = this.db.prepare(SELECT_LINK).get(...keyBindings(key))
     const id = row?.vshu_session_id
-    return typeof id === 'string' && isVshuSessionId(id) ? id : null
+    return typeof id === 'string' && VshuAddress.isVshuSessionId(id) ? id : null
   }
 
   /** The key's id, minting one on first sighting (null only for an unlinked key in a read-only
    *  file); concurrent first sightings converge on the
    *  committed link. Throws on lock or I/O failure so callers retry later. */
-  identify(key: AgentProviderKey): VshuSessionId | null {
+  identify(key: AgentProviderKey): VshuAddress.VshuSessionId | null {
     const existing = this.lookup(key)
     if (existing || this.readOnly) {
       return existing
     }
-    const minted = createVshuSessionId(randomUUID)
+    const minted = VshuAddress.createVshuSessionId(randomUUID)
     this.db.exec('BEGIN IMMEDIATE')
     try {
       this.db
@@ -222,10 +212,10 @@ export class AgentIdentityStore {
   }
 
   /** The provider conversation `id` names: each mint links exactly one key. */
-  providerKeyOf(id: string): AgentProviderKey | null | ReverseLookupUnavailable {
+  providerKeyOf(id: string): AgentProviderKey | null | Protocol.ReverseLookupUnavailable {
     const sql = this.reverse.sqlFor('vshu_session_id')
     if (!sql) {
-      return REVERSE_LOOKUP_UNAVAILABLE
+      return Protocol.REVERSE_LOOKUP_UNAVAILABLE
     }
     const row = this.db.prepare(sql).get(id)
     return row
@@ -240,16 +230,21 @@ export class AgentIdentityStore {
   }
 
   /** Vshu ids linked to a provider's own session id, so a caller can be told which to use. */
-  idsOfProviderSession(providerSessionId: string): VshuSessionId[] | ReverseLookupUnavailable {
+  idsOfProviderSession(
+    providerSessionId: string
+  ): VshuAddress.VshuSessionId[] | Protocol.ReverseLookupUnavailable {
     const sql = this.reverse.sqlFor('provider_session_id')
     if (!sql) {
-      return REVERSE_LOOKUP_UNAVAILABLE
+      return Protocol.REVERSE_LOOKUP_UNAVAILABLE
     }
     return this.db
       .prepare(sql)
       .all(providerSessionId)
       .map((row) => row.vshu_session_id)
-      .filter((id): id is VshuSessionId => typeof id === 'string' && isVshuSessionId(id))
+      .filter(
+        (id): id is VshuAddress.VshuSessionId =>
+          typeof id === 'string' && VshuAddress.isVshuSessionId(id)
+      )
   }
 
   close(): void {
@@ -307,11 +302,17 @@ function keyBindings(key: AgentProviderKey): string[] {
 }
 
 let store: { path: string; store: AgentIdentityStore } | null = null
+const idleShrink = new SqliteIdleShrinkTimer()
+
+function closeIdentityStore(): void {
+  idleShrink.clear()
+  store?.store.close()
+  store = null
+}
 
 function storeFor(path: string): AgentIdentityStore {
   if (store?.path !== path) {
-    store?.store.close()
-    store = null
+    closeIdentityStore()
     store = { path, store: new AgentIdentityStore(path) }
   }
   return store.store
@@ -319,8 +320,8 @@ function storeFor(path: string): AgentIdentityStore {
 
 /** One request at a time: the client serializes calls through its queue. */
 export function handleAgentIdentityRequest(
-  request: AgentIdentityWorkerRequest
-): AgentIdentityWorkerResponse {
+  request: Protocol.AgentIdentityWorkerRequest
+): Protocol.AgentIdentityWorkerResponse {
   try {
     const opened = storeFor(request.path)
     switch (request.kind) {
@@ -339,8 +340,7 @@ export function handleAgentIdentityRequest(
     }
   } catch (error) {
     // A store that failed to open is reopened by the next request, never rebuilt.
-    store?.store.close()
-    store = null
+    closeIdentityStore()
     return {
       id: request.id,
       ok: false,
@@ -349,9 +349,11 @@ export function handleAgentIdentityRequest(
   }
 }
 
-const port = parentPort
-if (port) {
-  port.on('message', (request: AgentIdentityWorkerRequest) => {
-    port.postMessage(handleAgentIdentityRequest(request))
+if (parentPort) {
+  parentPort.on('message', (request: Protocol.AgentIdentityWorkerRequest) => {
+    idleShrink.clear()
+    parentPort?.postMessage(handleAgentIdentityRequest(request))
+    idleShrink.schedule(() => store?.store.db ?? null)
   })
+  parentPort.on('close', closeIdentityStore)
 }

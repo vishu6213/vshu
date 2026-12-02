@@ -44,7 +44,9 @@ function buildPidRelayScript(
     `$Arguments = @(${encodedArgs})`,
     `[IO.File]::WriteAllText((Read-VshuValue '${encodeUtf8(pidFilePath)}'), [string]$PID)`,
     '& $Command @Arguments',
-    '$VshuExitCode = if ($null -eq $LASTEXITCODE) { 0 } else { $LASTEXITCODE }',
+    // Only a waited native program sets $LASTEXITCODE. A missing command leaves it unset, and so does
+    // an extensionless shim handed to ShellExecute, where $? is still true: neither is a success.
+    '$VshuExitCode = if ($null -eq $LASTEXITCODE) { 1 } else { $LASTEXITCODE }',
     `[IO.File]::WriteAllText((Read-VshuValue '${encodeUtf8(exitCodeFilePath)}'), [string]$VshuExitCode)`,
     'exit $VshuExitCode'
   ].join('; ')

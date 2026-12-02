@@ -13,6 +13,11 @@ import { readEntries, regularFiles } from './codex-account-history-folder-listin
 export const HISTORY_CLEANUP_MANIFEST = '.vshu-history-cleanup.json'
 /** One form of a rollout whose other form the store holds, kept out so it holds one. */
 export const SET_ASIDE_ROLLOUTS_DIR = '.vshu-set-aside-rollouts'
+/**
+ * Where history copies wait between their rename and their delete; a launch cut short leaves them
+ * for the next to put back. The merge suffix keeps it through an older Vshu's account removal.
+ */
+export const COPIES_TRASH_DIR = '.vshu-copies-trash.vshu-profile-merge'
 /** The account's own databases from before sharing stopped; kept, never read again. */
 export const PRE_SHARE_DATABASES_DIR = '.vshu-pre-share-db'
 export const CODEX_DATABASE_FILE = /\.sqlite(?:-wal|-shm)?$/

@@ -30,7 +30,7 @@ set -euo pipefail
 REPO="${REPO:-stablyai/vshu}"
 BUCKET="${BUCKET:-vshu-downloads}"
 PUBLIC_BASE="${PUBLIC_BASE:-https://downloads.vshu.dev}"
-WEBSITE_ASSETS=(vshu-macos-arm64.dmg vshu-macos-x64.dmg vshu-windows-setup.exe vshu-linux.AppImage)
+WEBSITE_ASSETS=(vshu-macos-arm64.dmg vshu-macos-x64.dmg vshu-windows-setup.exe vshu-windows-setup-arm64.exe vshu-linux.AppImage)
 CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-57e6ddd3bb755dbf8e8dc7ff557e9014}"
 R2_ENDPOINT="https://$CLOUDFLARE_ACCOUNT_ID.r2.cloudflarestorage.com"
 # wrangler r2 object put caps single uploads at 300 MiB; the S3 path has no such cap.

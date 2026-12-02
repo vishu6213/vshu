@@ -47,7 +47,12 @@ export function initializeNewVshuProfileState(
         : cohorts.migrateTelemetry(defaults, false),
       false
     )
-    const initialState = createInitialHomeWorkspaceState(initial)
+    const initialState = createInitialHomeWorkspaceState(
+      cohorts.seedWorktreeCardStyle(
+        cohorts.seedDeleteVshuChatsWithWorkspace(initial, undefined),
+        undefined
+      )
+    )
     const migrated = migrateProfileStateToSqlite({
       dataFile,
       databaseFile,

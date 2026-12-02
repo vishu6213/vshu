@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { VSHUD_NODE_RUNTIME_IDENTITY } from '../../../shared/remote-runtime/vshud-distribution/vshud-node-runtime-identity'
 import { VSHUD_NODE_RUNTIME_MARKER_FILENAME } from '../../../shared/remote-runtime/vshud-distribution/vshud-artifacts'
+import { VSHUD_STANDALONE_POSIX_EXECUTABLE } from '../../../shared/remote-runtime/vshud-distribution/vshud-standalone-executable'
 import {
   VSHUD_PROFILE_PREFLIGHT_FLAG,
   VSHUD_PROFILE_PREFLIGHT_TIMEOUT_MS,
@@ -42,19 +43,26 @@ export function vshudProfilePreflightCommand(
   probeDaemonsUnder?: string
 ): string {
   assertPosixVshudHost(host)
-  // New candidates always use pinned Node; host Node fallback could mask an incomplete slot.
+  const standalone = quotePosixShell(
+    joinRemotePath(host, directory, VSHUD_STANDALONE_POSIX_EXECUTABLE)
+  )
+  // New candidates use either a standalone binary or pinned Node; host Node fallback could mask an incomplete slot.
   const marker = quotePosixShell(
     joinRemotePath(host, directory, VSHUD_NODE_RUNTIME_MARKER_FILENAME)
   )
   const launch = [
     'VSHU_BACKGROUND_LAUNCH=1',
     '"$vshud_runtime"',
-    '"$vshud_entry"',
+    '${vshud_entry:+"$vshud_entry"}',
     VSHUD_PROFILE_PREFLIGHT_FLAG,
     quotePosixShell(nonce),
     ...(probeDaemonsUnder === undefined ? [] : [quotePosixShell(probeDaemonsUnder)])
   ].join(' ')
-  return `[ -e ${marker} ] || exit 78; ${vshudNodeSlotRuntimeCommand(host, directory)}${selectVshudSlotEntryCommand(host, directory)}; ${launch}`
+  return (
+    `if [ -x ${standalone} ]; then vshud_runtime=${standalone}; vshud_entry=; ` +
+    `elif [ -e ${marker} ]; then ${vshudNodeSlotRuntimeCommand(host, directory)}${selectVshudSlotEntryCommand(host, directory)}; ` +
+    `else exit 78; fi; ${launch}`
+  )
 }
 
 /** Qualify the candidate; given the served data root, it also names the daemon generations alive there. */
@@ -80,7 +88,12 @@ export async function preflightInstalledVshud(options: {
     timeoutMs: VSHUD_PROFILE_PREFLIGHT_TIMEOUT_MS,
     wrapCommand: !isWindowsRemoteHost(options.host)
   })
-  return parseVshudProfilePreflight(output, nonce, VSHUD_NODE_RUNTIME_IDENTITY, options.fullVersion)
+  return parseVshudProfilePreflight(
+    output,
+    nonce,
+    [VSHUD_NODE_RUNTIME_IDENTITY, { runtime: 'bun', runtimeVersion: '*' }],
+    options.fullVersion
+  )
 }
 
 async function execPreflightCommand(
@@ -124,8 +137,9 @@ async function windowsVshudProfilePreflightCommand(
   if (!runtime) {
     throw new Error('The Windows host did not name the runtime this vshud slot needs.')
   }
+  const slotEntry = readWindowsVshudSlotEntry(slotAnswer, host, remoteInstallDir)
   return vshudWindowsNodeCommandLine(runtime, [
-    readWindowsVshudSlotEntry(slotAnswer, host, remoteInstallDir),
+    ...(slotEntry ? [slotEntry] : []),
     VSHUD_PROFILE_PREFLIGHT_FLAG,
     nonce,
     ...(options.probeDaemonsUnder === undefined ? [] : [options.probeDaemonsUnder])

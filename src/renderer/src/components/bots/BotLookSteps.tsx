@@ -8,12 +8,8 @@ import { projectStructuredAgentSessionMessages } from '../native-chat/conversati
 import { nativeChatToolRowVerb } from '../native-chat/tools/lines/native-chat-tool-line-label'
 import { NativeChatToolIcon } from '../native-chat/tools/lines/NativeChatToolIcon'
 import { nativeChatToolLineLabel } from '../../../../shared/native-chat/tools/native-chat-tool-line-label'
-import {
-  LOOK_STEPS_SHOWN,
-  lookSteps,
-  withPlainVshuCli,
-  type LookStep
-} from '../../../../shared/bots/bot-look-steps'
+import { LOOK_STEPS_SHOWN, lookSteps, type LookStep } from '../../../../shared/bots/bot-look-steps'
+import { VSHU_CLI_SHELL_LAUNCHER } from '../../../../shared/cli/vshu-cli-display-command'
 import { GitHubIcon } from '../icons/GitHubIcon'
 import { LinearIcon } from '../icons/LinearIcon'
 import { SlackIcon } from '../icons/SlackIcon'
@@ -55,7 +51,9 @@ function stepText(step: LookStep): string {
     case 'tool': {
       // The words the chat's own row shows for this call.
       const label = nativeChatToolLineLabel(step.call, step.result)
-      const target = withPlainVshuCli(label.target)
+      // Why: look-around steps never carry the launcher as a quoted argument (the policy refuses double
+      // quotes), and the label is already collapsed and clipped, so every copy reads as `vshu`.
+      const target = label.target.replaceAll(VSHU_CLI_SHELL_LAUNCHER, 'vshu')
       return label.verb ? `${nativeChatToolRowVerb(label.verb)} ${target}` : target
     }
   }

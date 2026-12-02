@@ -52,6 +52,8 @@ export function startVshudBrowserProvider(options: VshudBrowserProviderOptions):
       identity: () => provider?.identity?.() ?? null,
       headless: true,
       clientHostingWithoutEngine: true,
+      // vshud lists its engine's profiles, but a desktop-hosted page can only take Default (vshudBrowserProfileId refuses the rest).
+      limitsClientPagesToDefaultProfile: true,
       isAvailable: engineAvailable
     }
   )

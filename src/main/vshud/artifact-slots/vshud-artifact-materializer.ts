@@ -13,12 +13,7 @@ import {
   VSHUD_TEMPLATE_TARGETS_DIR,
   VSHUD_VERSION_FILENAME,
   compareCodeUnits,
-  isVshudExecutableArtifact,
-  isVshudMobileWebAssetPath,
-  vshudArtifactFilenames,
-  vshudTemplateCommonFilenames,
-  vshudTemplatePackagedRipgrep,
-  vshudTemplateTargetFilenames
+  isVshudMobileWebAssetPath
 } from '../../../shared/remote-runtime/vshud-distribution/vshud-artifacts'
 import {
   pinnedNodeRuntimeAsset,
@@ -34,15 +29,18 @@ import {
   sameHashes,
   signSlot,
   slotMatchesRecord,
-  verifiedArtifactIdentity,
-  type ArtifactSource,
-  type ExpectedSha256
+  verifiedArtifactIdentity
 } from './vshud-artifact-source-verification'
-import { VshudTemplateManifestSchema, type VshudTemplateManifest } from './vshud-template-manifest'
 import {
-  VshudArtifactsUnavailableError,
-  VshudHostUnsupportedError
-} from '../diagnostics/vshud-host-unavailable'
+  resolveExpectedTemplateSha256,
+  resolveTemplateArtifactSources
+} from './vshud-template-sources'
+import {
+  isStandaloneBunTemplateManifest,
+  VshudTemplateManifestSchema,
+  type VshudTemplateManifest
+} from './vshud-template-manifest'
+import { VshudArtifactsUnavailableError } from '../diagnostics/vshud-host-unavailable'
 
 type MaterializeOptions = PinnedRuntimeMaterializeOptions & {
   templateDir?: string
@@ -98,13 +96,18 @@ export async function assembleVshudArtifact(args: {
   const trust = args.trustVerificationRecord === true
   const manifest = args.manifest ?? (await readTemplateManifest(args.templateDir))
   const mobileWebAssets = templateMobileWebAssets(manifest)
-  const sources = artifactSources(args.templateDir, args.target, manifest, mobileWebAssets)
-  const expected = expectedTemplateSha256(args.target, manifest, mobileWebAssets)
+  const sources = resolveTemplateArtifactSources(
+    args.templateDir,
+    args.target,
+    manifest,
+    mobileWebAssets
+  )
+  const expected = resolveExpectedTemplateSha256(args.target, manifest, mobileWebAssets)
   const targetRoot = join(args.cacheRoot, args.target)
   const nowMs = (args.now ?? Date.now)()
   const record = trust ? await readVshudArtifactVerificationRecord(targetRoot) : null
   const identity = await verifiedArtifactIdentity(sources, expected, record, nowMs, trust)
-  await verifyTemplateMarkers(args.templateDir, args.target)
+  await verifyTemplateMarkers(args.templateDir, args.target, manifest)
   const { fullVersion, sourceHashes } = identity
   const recordedSlot =
     record && record.contentDigest === identity.contentDigest && sameHashes(record, sourceHashes)
@@ -163,88 +166,6 @@ export async function assembleVshudArtifact(args: {
   }
 }
 
-function artifactSources(
-  templateDir: string,
-  target: NodeRuntimeTarget,
-  manifest: VshudTemplateManifest,
-  mobileWebAssets: readonly string[]
-): ArtifactSource[] {
-  const targetDir = join(templateDir, VSHUD_TEMPLATE_TARGETS_DIR, target)
-  const targetManifest = manifest.targets[target]
-  if (!targetManifest) {
-    throw new VshudHostUnsupportedError(`Packaged vshud template does not support ${target}`)
-  }
-  const packagedRipgrep = vshudTemplatePackagedRipgrep(
-    manifest.schemaVersion,
-    target,
-    targetManifest.packagedRipgrep
-  )
-  const targetFiles = new Set(vshudTemplateTargetFilenames(target))
-  const required = vshudArtifactFilenames(target, mobileWebAssets).map((filename) => ({
-    filename,
-    path: join(
-      filename === packagedRipgrep
-        ? dirname(templateDir)
-        : targetFiles.has(filename)
-          ? targetDir
-          : templateDir,
-      ...filename.split('/')
-    ),
-    executable: isVshudExecutableArtifact(filename)
-  }))
-  if (!targetManifest.browserName) {
-    return required
-  }
-  return [
-    ...required,
-    {
-      filename: targetManifest.browserName,
-      path: join(
-        targetManifest.packagedBrowser ? dirname(templateDir) : targetDir,
-        targetManifest.browserName
-      ),
-      executable: true
-    }
-  ]
-}
-
-function expectedTemplateSha256(
-  target: NodeRuntimeTarget,
-  manifest: VshudTemplateManifest,
-  mobileWebAssets: readonly string[]
-): Map<string, ExpectedSha256> {
-  const targetManifest = manifest.targets[target]
-  if (!targetManifest) {
-    throw new VshudHostUnsupportedError(`Packaged vshud template does not support ${target}`)
-  }
-  const expected = new Map<string, ExpectedSha256>()
-  for (const filename of vshudTemplateCommonFilenames(mobileWebAssets)) {
-    const sha256 = manifest.commonSha256[filename]
-    if (!sha256) {
-      throw new Error(`Packaged vshud template manifest omits ${filename}`)
-    }
-    expected.set(filename, { sha256, label: `vshud template ${filename}` })
-  }
-  for (const filename of vshudTemplateTargetFilenames(target)) {
-    const sha256 = targetManifest.files[filename]
-    if (!sha256) {
-      throw new Error(`Packaged vshud template manifest omits ${target} ${filename}`)
-    }
-    expected.set(filename, { sha256, label: `${target} ${filename}` })
-  }
-  if (targetManifest.browserName && targetManifest.browserSha256) {
-    // Browser names must not override required-file digests.
-    if (expected.has(targetManifest.browserName)) {
-      throw new Error(`Packaged vshud template ${target} browser name collides with a slot file`)
-    }
-    expected.set(targetManifest.browserName, {
-      sha256: targetManifest.browserSha256,
-      label: `${target} browser`
-    })
-  }
-  return expected
-}
-
 /** Read asset names from the verified template manifest without extra WSL-wake file reads. */
 function templateMobileWebAssets(manifest: VshudTemplateManifest): string[] {
   const prefix = `${VSHUD_MOBILE_WEB_DIR}/`
@@ -269,11 +190,15 @@ async function readTemplateManifest(templateDir: string): Promise<VshudTemplateM
 
 async function verifyTemplateMarkers(
   templateDir: string,
-  target: NodeRuntimeTarget
+  target: NodeRuntimeTarget,
+  manifest: VshudTemplateManifest
 ): Promise<void> {
   const targetDir = join(templateDir, VSHUD_TEMPLATE_TARGETS_DIR, target)
   if ((await readFile(join(targetDir, VSHUD_SERVER_TARGET_FILENAME), 'utf8')).trim() !== target) {
     throw new Error(`Packaged vshud template target identity does not match ${target}`)
+  }
+  if (isStandaloneBunTemplateManifest(manifest)) {
+    return
   }
   // Match this client’s runtime pin: it is the runtime the client will upload.
   const runtimeReference = await readFile(

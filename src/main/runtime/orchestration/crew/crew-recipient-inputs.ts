@@ -222,6 +222,7 @@ export function createCrewRecipientInputs(
         }
         return [...ids].sort()
       },
+      chatRecipient: key.terminalHandle === null && Boolean(key.vshuSessionId) && records !== null,
       fallback: () => {
         const reachable = key.vshuSessionId ? fallback(key.vshuSessionId) : Boolean(key.paneKey)
         if (reachable === undefined) {

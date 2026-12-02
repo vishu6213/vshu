@@ -29,7 +29,7 @@ export function readMetadata(userDataPath: string): RuntimeMetadata {
       denied ??
       new RuntimeClientError(
         'runtime_unavailable',
-        `Could not read Vshu runtime metadata at ${metadataPath}. Start the Vshu app first.`
+        `Could not read Vshu runtime metadata at ${metadataPath}.`
       )
     )
   }

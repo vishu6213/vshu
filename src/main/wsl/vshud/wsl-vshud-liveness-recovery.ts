@@ -1,4 +1,9 @@
 /** C4 recovery uses bounded relaunch backoff, then census before publishing terminal verdicts. Recovery is never a user action, so it needs a confirmed-running distro and never boots one (E9). */
+import { VshudHostUnsupportedError } from '../../vshud/diagnostics/vshud-host-unavailable'
+import {
+  VshudManagedIdentityError,
+  VshudManagedPairingRejectedError
+} from '../../managed-server/lifecycle/vshud-managed-tunnel-identity'
 import type { VshudTerminalCensus } from '../../../shared/remote-runtime/vshud-lifecycle/vshud-terminal-census'
 import { wslHostStatusDetailText } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
 import type { WslRunningDistrosRead } from '../discovery/wsl-background-distro-gate'
@@ -86,6 +91,16 @@ export async function recoverWslVshud(
         error instanceof Error ? error.message : error
       )
       if (!context.current()) {
+        return null
+      }
+      // Provably final (unsupported distro, changed account, sealed refusals); an unclassified `foreign` answer may be a restart, so it backs off.
+      if (
+        error instanceof VshudHostUnsupportedError ||
+        error instanceof VshudManagedPairingRejectedError ||
+        (error instanceof VshudManagedIdentityError &&
+          (error.sealed || error.kind === 'replaced-server'))
+      ) {
+        context.publish({ state: 'failed', reason: error.message, terminals })
         return null
       }
     }

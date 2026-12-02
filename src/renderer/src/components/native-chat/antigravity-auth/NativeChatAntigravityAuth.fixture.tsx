@@ -25,13 +25,8 @@ const NOTHING: AntigravityChatAuthDetection = {
   adc: { available: false, project: null }
 }
 
-const auth = (
-  detection: AntigravityChatAuthDetection,
-  agy: NativeChatAntigravityAuth['agy'] = 'yours'
-): NativeChatAntigravityAuth => ({
+const auth = (detection: AntigravityChatAuthDetection): NativeChatAntigravityAuth => ({
   host: { kind: 'local' },
-  agy,
-  managedVersion: agy === 'vshus' ? '1.5.16' : null,
   ownLogin: false,
   detection,
   keyAndAdc: true,
@@ -112,12 +107,6 @@ export const chipMenu = defineFixture({
       })}
     />
   )
-})
-
-export const chipMenuVshusAgy = defineFixture({
-  width: 720,
-  interact: openChip,
-  render: () => <ChipMenu auth={auth({ ...FOUND, agyVersion: null }, 'vshus')} />
 })
 
 export const failureNotice = defineFixture({

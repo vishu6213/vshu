@@ -9,6 +9,8 @@ import {
   listCodexProjectTrustOwnedConfigs,
   removeVshuCreatedProjectTrust
 } from './codex-project-trust-transaction'
+import { readCodexHookStatusAt } from './codex-hook-status-worker-read'
+import { readAgentHookStatusesHere } from '../../../agent-hooks/installation/managed-agent-hook-worker-status'
 import { removeVshuCreatedAntigravityTrust } from '../../../agent-launch/trust/antigravity-workspace-trust-removal'
 import type {
   CodexProjectTrustWorkerRequest,
@@ -37,6 +39,10 @@ export function handleCodexProjectTrustRequest(
       case 'removeOwned':
         removeVshuCreatedProjectTrust(request.configPath, request.projectPath, request.ledgerPath)
         return { id: request.id, ok: true }
+      case 'hookStatus':
+        return { id: request.id, ok: true, hookStatus: readCodexHookStatusAt(request.target) }
+      case 'agentHookStatuses':
+        return { id: request.id, ok: true, hookStatuses: readAgentHookStatusesHere(request.agents) }
       case 'removeAntigravityOwned':
         removeVshuCreatedAntigravityTrust(request.ledgerPath, request.workspacePath)
         return { id: request.id, ok: true }

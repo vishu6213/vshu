@@ -9,7 +9,11 @@ import {
 import { nodeFileContentsEqual } from '../../../shared/file-content/node-file-content-equality'
 import { buildUnixCliLauncher } from '../../cli/launchers/cli-dev-launcher'
 import { writeFileAtomically } from '../../filesystem/atomic-file-publication'
-import { resolveVshudInstallRoot, resolveUserDataPath } from '../host-runtime/vshud-app-paths'
+import {
+  isBunCompiledExecutable,
+  resolveVshudInstallRoot,
+  resolveUserDataPath
+} from '../host-runtime/vshud-app-paths'
 
 // The native Windows launcher selects server mode when this sibling config exists.
 export const VSHUD_WINDOWS_CLI_LAUNCHER_CONFIG_FILENAME = 'vshu-launcher.cfg'
@@ -35,7 +39,12 @@ export async function prepareVshudCliLauncher(): Promise<void> {
     launcherPath = await prepareWindowsLauncher(installRoot, entry, userDataPath, binDir)
     return
   }
-  const script = buildUnixCliLauncher(process.execPath, entry, userDataPath, 'node')
+  const script = buildUnixCliLauncher(
+    process.execPath,
+    entry,
+    userDataPath,
+    isBunCompiledExecutable() ? 'bun-compiled' : 'node'
+  )
   await mkdir(binDir, { recursive: true })
   // Older clients type the Linux desktop `vshu-ide claude-teams` into server terminals.
   const names = process.platform === 'linux' ? ['vshu', 'vshu-ide'] : ['vshu']

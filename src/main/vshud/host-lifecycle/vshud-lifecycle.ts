@@ -23,7 +23,11 @@ import { SINGLE_INSTANCE_ALREADY_RUNNING_EXIT_CODE } from '../../../shared/app-l
 import { recordAgentSessionRuntimeEnd } from '../../runtime/agent-session/records/agent-session-runtime-end-record'
 import type { collectLocalSavedStructuredAgentSessionIds } from '../../runtime/agent-session/lifecycle/saved-structured-agent-session-restoration'
 import type { AgentSessionRecordStoreStartupOpen } from '../../runtime/agent-session/records/local-agent-session-record-store-startup-open'
-import { VSHUD_SHUTDOWN_DEADLINE_MS } from './managed-stop/vshud-stop-deadlines'
+import {
+  VSHUD_MANAGED_STOP_PREPARE_DEADLINE_MS,
+  VSHUD_SHUTDOWN_DEADLINE_MS
+} from './managed-stop/vshud-stop-deadlines'
+import { runBoundedVshudStopPrepare } from './managed-stop/vshud-bounded-stop-prepare'
 import { holdVshudTerminalAdmissionUntilExit } from './managed-stop/vshud-stop-terminal-admission'
 import {
   acquireProfileStateRuntimeAdmission,
@@ -41,11 +45,17 @@ function createIdempotentVshudCleanup(cleanup: () => Promise<void>): () => Promi
   }
 }
 
+export type VshudShutdownBeforeStop = {
+  run: (signal: AbortSignal) => Promise<void>
+  deadlineMs?: number
+}
+
 /** Return whether this caller owns the stop; fatal faults supply a nonzero completed-stop code. */
 export type VshudShutdownTrigger = (
   reason: string,
   onFailed?: () => void,
-  stoppedExitCode?: number
+  stoppedExitCode?: number,
+  beforeStop?: VshudShutdownBeforeStop
 ) => boolean
 
 let installedShutdown: VshudShutdownTrigger | null = null
@@ -53,8 +63,10 @@ let installedShutdown: VshudShutdownTrigger | null = null
 /** Deduplicate launcher/child signals into one bounded stop; onFailed retracts clean-stop records. */
 export function installVshudShutdownSignals(
   stop: () => Promise<void>,
-  deadlineMs = VSHUD_SHUTDOWN_DEADLINE_MS
+  deadlineMs = VSHUD_SHUTDOWN_DEADLINE_MS,
+  options?: { exit?: (code: number) => void }
 ): VshudShutdownTrigger {
+  const exit = options?.exit ?? ((code: number) => process.exit(code))
   let stopping = false
   let exitCode = 0
   let failed = false
@@ -65,7 +77,7 @@ export function installVshudShutdownSignals(
       retractClean?.()
     }
   }
-  const shutdown: VshudShutdownTrigger = (signal, onFailed, stoppedExitCode = 0) => {
+  const shutdown: VshudShutdownTrigger = (signal, onFailed, stoppedExitCode = 0, beforeStop) => {
     // Yielding a lost lock is not a crash; the successor owns the lock now.
     if (stoppedExitCode !== 0 && stoppedExitCode !== SINGLE_INSTANCE_ALREADY_RUNNING_EXIT_CODE) {
       markVshudRunFailed()
@@ -85,17 +97,58 @@ export function installVshudShutdownSignals(
     holdVshudTerminalAdmissionUntilExit()
     exitCode = stoppedExitCode
     retractClean = onFailed
-    setTimeout(() => {
-      console.error(`vshud: shutdown after ${signal} exceeded ${deadlineMs}ms — exiting`)
+    const prepareBudgetMs = beforeStop
+      ? Math.max(0, beforeStop.deadlineMs ?? VSHUD_MANAGED_STOP_PREPARE_DEADLINE_MS)
+      : 0
+    const totalDeadlineMs = deadlineMs + prepareBudgetMs
+    const prepareController = beforeStop ? new AbortController() : null
+    let exited = false
+    let stopDeadlineTimer: ReturnType<typeof setTimeout> | undefined
+    const clearDeadlines = (): void => {
+      clearTimeout(deadlineTimer)
+      if (stopDeadlineTimer) {
+        clearTimeout(stopDeadlineTimer)
+      }
+    }
+    const finishExit = (code: number): void => {
+      if (exited) {
+        return
+      }
+      exited = true
+      clearDeadlines()
+      exit(code)
+    }
+    const expire = (exceededMs: number): void => {
+      prepareController?.abort()
+      console.error(`vshud: shutdown after ${signal} exceeded ${exceededMs}ms — exiting`)
       markFailed()
-      process.exit(1)
-    }, deadlineMs)
-    stop()
-      .then(() => process.exit(exitCode))
+      finishExit(1)
+    }
+    const deadlineTimer = setTimeout(() => expire(totalDeadlineMs), totalDeadlineMs)
+    const run = async (): Promise<void> => {
+      if (beforeStop && prepareController) {
+        await runBoundedVshudStopPrepare(
+          beforeStop.run,
+          prepareBudgetMs,
+          `vshud: managed stop preparation after ${signal} exceeded ${prepareBudgetMs}ms — continuing shutdown`,
+          prepareController
+        )
+        if (exited) {
+          return
+        }
+        // Enforce the shutdown budget from entry into stop() even when preparation finishes early.
+        stopDeadlineTimer = setTimeout(() => expire(deadlineMs), deadlineMs)
+      }
+      await stop()
+    }
+    run()
+      .then(() => {
+        finishExit(exitCode)
+      })
       .catch((error) => {
         console.error(`vshud: shutdown after ${signal} failed:`, error)
         markFailed()
-        process.exit(resolveVshudExitCode(error))
+        finishExit(resolveVshudExitCode(error))
       })
     return true
   }

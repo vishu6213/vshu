@@ -195,7 +195,9 @@ export class ManagedVshudPairingRepairs<
       throw fail(
         VshudManagedIdentityError.foreignPort(
           deployment.remotePort,
-          "the host's server now publishes a different host key than the one this desktop pinned"
+          "the host's server now publishes a different host key than the one this desktop pinned",
+          // Only a readable, different key is proof; an unparseable offer may be half written.
+          Boolean(offer)
         )
       )
     }

@@ -21,6 +21,7 @@ import type {
 import { resolveDurableVshudCatalogMutation } from './vshud-catalog-durable-mutation'
 import { VSHUD_MIGRATION_DESTINATION_UNSUPPORTED } from '../catalog/vshud-migration-request'
 import { vshudMigrationRequestFits } from '../catalog/vshud-migration-request-budget'
+import { computeVshudMigrationManifestSha256 } from '../../../vshud/migration/vshud-migration-manifest-digest'
 import {
   listVshudMigrationSourceCutovers,
   writeVshudMigrationSourceCutover
@@ -153,8 +154,12 @@ export async function abortVshudMigrationCutover(
     return committedRefusal()
   }
   const { destination } = context
-  // Older journals can hold oversized manifests; identity-only abort must still release them.
-  if (!vshudMigrationRequestFits({ manifest: cutover.manifest })) {
+  // Older journals can hold oversized manifests, and rolled-back builds drop unknown fields from newer manifests;
+  // identity-only abort must still release them.
+  if (
+    !vshudMigrationRequestFits({ manifest: cutover.manifest }) ||
+    !manifestDigestMatches(cutover.manifest)
+  ) {
     const aborted = await destination.abortByReference(cutover.manifest)
     if (aborted.state === 'committed') {
       return committedRefusal()
@@ -286,6 +291,11 @@ function committedRefusal(): VshudMigrationAbortResult {
     code: 'vshud_migration_committed_source_cannot_be_released',
     reason: 'This host’s Vshu server already holds this migration; it can only move forward.'
   }
+}
+
+function manifestDigestMatches(manifest: VshudMigrationManifest): boolean {
+  const { manifestSha256, ...unsigned } = manifest
+  return computeVshudMigrationManifestSha256(unsigned) === manifestSha256
 }
 
 function isDestinationUnsupported(error: unknown): boolean {

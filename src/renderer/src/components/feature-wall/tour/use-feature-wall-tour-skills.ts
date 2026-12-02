@@ -6,6 +6,8 @@ import {
   GLOBAL_AGENT_SKILL_SOURCE_KINDS,
   useInstalledAgentSkill
 } from '@/hooks/skills/discovery/useInstalledAgentSkills'
+import { useVshuTeamFeatureBlocked } from '@/lib/vshu-team-policy'
+import { VSHU_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/vshu-profiles/vshu-cloud-team-policy'
 
 type DiscoveryTarget = NonNullable<Parameters<typeof useInstalledAgentSkill>[1]>['discoveryTarget']
 
@@ -17,13 +19,14 @@ export function useFeatureWallTourSkills(
   orchestrationSkill: ReturnType<typeof useInstalledAgentSkill>
   browserUseSkill: ReturnType<typeof useInstalledAgentSkill>
 } {
+  const browserUseBlocked = useVshuTeamFeatureBlocked(VSHU_CLOUD_TEAM_POLICY_FLAGS.browserUse)
   const orchestrationSkill = useInstalledAgentSkill(ORCHESTRATION_SKILL_NAME, {
     enabled: isOpen,
     discoveryTarget,
     sourceKinds: GLOBAL_AGENT_SKILL_SOURCE_KINDS
   })
   const browserUseSkill = useInstalledAgentSkill(VSHU_CLI_SKILL_NAME, {
-    enabled: isOpen,
+    enabled: isOpen && !browserUseBlocked,
     discoveryTarget,
     sourceKinds: GLOBAL_AGENT_SKILL_SOURCE_KINDS
   })

@@ -12,6 +12,7 @@ import {
   VSHUD_VERSION_FILENAME,
   vshudNodeRuntimeRelativePath
 } from '../../../shared/remote-runtime/vshud-distribution/vshud-artifacts'
+import { vshudStandaloneExecutable } from '../../../shared/remote-runtime/vshud-distribution/vshud-standalone-executable'
 import {
   VSHUD_NATIVE_PREFLIGHT_FLAG,
   parseVshudNativePreflightReport
@@ -81,25 +82,33 @@ export async function selectServeRuntime(
   }
   const cacheRoot = join(input.userDataPath, 'vshud-artifacts')
   let slotDir: string
+  let isStandalone = false
   try {
     slotDir = await (input.materializeSlot ?? materializeVshudArtifact)(target, {
       templateDir,
       cacheRoot
     })
-    await placeSlotRuntime(slotDir, target, cacheRoot, input)
+    isStandalone = existsSync(join(slotDir, vshudStandaloneExecutable(target)))
+    if (!isStandalone) {
+      await placeSlotRuntime(slotDir, target, cacheRoot, input)
+    }
   } catch (error) {
     return electron(`the vshud slot for ${target} could not be prepared: ${errorMessage(error)}`)
   }
   let runtime: string | null
-  try {
-    runtime = resolveBundledVshudRuntime(slotDir)
-  } catch (error) {
-    return electron(`the vshud slot is incomplete: ${errorMessage(error)}`)
+  if (isStandalone) {
+    runtime = join(slotDir, vshudStandaloneExecutable(target))
+  } else {
+    try {
+      runtime = resolveBundledVshudRuntime(slotDir)
+    } catch (error) {
+      return electron(`the vshud slot is incomplete: ${errorMessage(error)}`)
+    }
   }
   if (!runtime) {
     return electron('the vshud slot names no pinned runtime')
   }
-  const entry = join(slotDir, VSHUD_SERVER_ENTRY_FILENAME)
+  const entry = isStandalone ? '' : join(slotDir, VSHUD_SERVER_ENTRY_FILENAME)
   const report = parseVshudNativePreflightReport(
     await (input.nativePreflight ?? runNativePreflight)(runtime, entry).catch(() => '')
   )
@@ -167,7 +176,7 @@ async function placeSlotRuntime(
 async function runNativePreflight(runtime: string, entry: string): Promise<string> {
   const result = await runProcess({
     program: runtime,
-    args: [entry, VSHUD_NATIVE_PREFLIGHT_FLAG],
+    args: entry ? [entry, VSHUD_NATIVE_PREFLIGHT_FLAG] : [VSHUD_NATIVE_PREFLIGHT_FLAG],
     timeoutMs: NATIVE_PREFLIGHT_TIMEOUT_MS
   })
   return result.stdout
