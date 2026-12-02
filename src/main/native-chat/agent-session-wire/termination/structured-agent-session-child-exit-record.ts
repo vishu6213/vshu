@@ -12,6 +12,7 @@ export type StructuredAgentSessionChildExit = {
   startupUnanswered?: true
   /** Vshu stopped the agent after its own failure; the exit stays unexpected for the turn. */
   closedByVshu?: true
+  endedBeforeAcquire?: true
 }
 
 export function structuredAgentSessionEndedEventExit(
@@ -24,6 +25,7 @@ export function structuredAgentSessionEndedEventExit(
     ...(event.failure ? { failure: event.failure } : {}),
     ...(event.observedAt === undefined ? {} : { observedAt: event.observedAt }),
     ...(event.startupUnanswered ? { startupUnanswered: event.startupUnanswered } : {}),
-    ...(event.closedByVshu ? { closedByVshu: true as const } : {})
+    ...(event.closedByVshu ? { closedByVshu: true as const } : {}),
+    ...(event.endedBeforeAcquire ? { endedBeforeAcquire: true as const } : {})
   }
 }

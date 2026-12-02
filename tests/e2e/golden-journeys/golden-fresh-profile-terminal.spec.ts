@@ -1,4 +1,4 @@
-import type { Page } from '@stablyai/playwright-test'
+import type { ElectronApplication, Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/vshu-app'
 import { expect } from '@stablyai/playwright-test'
 import { chooseOnboardingAgentSurface } from '../desktop/renderer-probes/onboarding-navigation'
@@ -8,10 +8,25 @@ import {
   waitForSessionReady
 } from '../desktop/renderer-probes/store'
 import { focusActiveTerminalInput, waitForActivePanePtyId } from '../terminal/input/terminal'
-import { waitForActiveTerminalManager } from '../terminal/layout/terminal-pane-operations'
+import {
+  waitForActiveTerminalManager,
+  waitForTerminalOutput
+} from '../terminal/layout/terminal-pane-operations'
 import { getTerminalContent } from '../terminal/layout/terminal-pane-identity'
+import {
+  configureGoldenStubAgent,
+  getGoldenStubAgentLaunchEnv,
+  GOLDEN_STUB_EXIT_MARKER,
+  GOLDEN_STUB_READY_MARKER
+} from './golden-stub-agent'
 
-test.use({ dismissOnboarding: false, seedTestRepo: false })
+test.use({
+  dismissOnboarding: false,
+  seedTestRepo: false,
+  launchEnv: getGoldenStubAgentLaunchEnv(),
+  screenshot: 'off',
+  trace: { mode: 'retain-on-failure', screenshots: false, snapshots: false }
+})
 
 async function completeOnboarding(page: Page): Promise<void> {
   const footer = page.locator('[data-onboarding-modal] footer')
@@ -28,18 +43,144 @@ async function completeOnboarding(page: Page): Promise<void> {
   await expect(page.getByRole('dialog', { name: /Add a project/i })).toHaveCount(0)
 }
 
-test('fresh profile opens a live Home terminal @golden', async ({ electronApp, vshuPage }) => {
-  await waitForSessionReady(vshuPage)
-  await expect(vshuPage.locator('#root')).toBeVisible()
-  await chooseOnboardingAgentSurface(vshuPage)
+async function assertSettingsBoundary(page: Page): Promise<void> {
+  const { before, after, consent } = await page.evaluate(async () => {
+    const before = (await window.api.settings.get()).telemetry!
+    const after = await window.api.settings.set({
+      telemetry: {
+        ...before,
+        installId: 'renderer',
+        optedIn: false,
+        onboardingAgentSurfaceCohort: 'control'
+      },
+      theme: 'dark'
+    })
+    await window.api.telemetrySetOptIn(false)
+    return { before, after, consent: (await window.api.settings.get()).telemetry }
+  })
+  expect(after.theme).toBe('dark')
+  expect(after.telemetry).toEqual(before)
+  expect(consent).toMatchObject({
+    installId: before.installId,
+    onboardingAgentSurfaceCohort: 'treatment',
+    optedIn: false
+  })
+}
 
-  await completeOnboarding(vshuPage)
+async function assertHydrationGuard(page: Page): Promise<void> {
+  const before = await page.evaluate(() => window.api.onboarding.get())
+  await page.keyboard.press('Escape')
+  const skip = page.getByRole('button', { name: 'Skip', exact: true })
+  await expect(skip).toBeVisible()
+  await page.evaluate(() => {
+    const store = window.__store!
+    store.setState({ settings: null })
+    // Click before React can unmount the confirmation.
+    Array.from(document.querySelectorAll('button'))
+      .find((button) => button.textContent === 'Skip')
+      ?.click()
+  })
+  await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible()
+  await expect(skip).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+Enter' : 'Control+Enter')
+  expect(await page.evaluate(() => window.api.onboarding.get())).toEqual(before)
+  await page.getByRole('button', { name: 'Retry' }).click()
+  await expect(
+    page.locator('[data-onboarding-modal]').getByRole('button', { name: /^Chat\b/ })
+  ).toBeVisible()
+}
+
+async function assertBoundaryRetryGuard(page: Page): Promise<void> {
+  const before = await page.evaluate(() => window.api.onboarding.get())
+  await expect
+    .poll(() => page.evaluate(() => Boolean(window.__store!.getState().activeVshuProfileId)))
+    .toBe(true)
+  const profileId = await page.evaluate(() => window.__store!.getState().activeVshuProfileId)
+  await expect
+    .poll(() => page.evaluate(() => Boolean(window.__store!.getState().preflightStatus)))
+    .toBe(true)
+  await page.evaluate(() => {
+    const store = window.__store!
+    store.setState(({ preflightStatus }) => ({
+      preflightStatus: {
+        ...preflightStatus!,
+        get gh() {
+          // Other surfaces read the same status. Inject the failure only inside the lazy onboarding chunk.
+          if (new Error('Locate the onboarding renderer').stack?.includes('OnboardingFlow')) {
+            throw new Error('Isolated onboarding render failure')
+          }
+          return preflightStatus!.gh
+        }
+      }
+    }))
+  })
+  const boundary = page
+    .getByRole('alert', { includeHidden: true })
+    .filter({ hasText: 'Onboarding hit an error.' })
+  await expect(boundary).toBeVisible()
+  await page.getByRole('button', { name: 'Don’t send', exact: true }).click()
+  await page.evaluate(() => window.__store!.setState({ settings: null, preflightStatus: null }))
+  await boundary.getByRole('button', { name: 'Retry', exact: true }).click()
+
+  const settingsError = page.getByText('Could not load your settings.', { exact: true })
+  const progress = page.getByRole('button', { name: /^Go to onboarding step/ })
+  await expect(settingsError).toBeVisible()
+  await expect(progress).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Set up later', exact: true })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+Enter' : 'Control+Enter')
+  await expect(page.getByRole('button', { name: 'Skip', exact: true })).toHaveCount(0)
+  expect(await page.evaluate(() => window.api.onboarding.get())).toEqual(before)
+
+  await page.evaluate(() => window.__store!.setState({ activeVshuProfileId: 'other-test-profile' }))
+  await expect(page.getByText('Pick where new agents open.', { exact: true })).toBeVisible()
+  await page.evaluate(
+    (activeVshuProfileId) => window.__store!.setState({ activeVshuProfileId }),
+    profileId
+  )
+  await expect(settingsError).toBeVisible()
+  await page.getByRole('button', { name: 'Retry', exact: true }).click()
+  await expect(
+    page.locator('[data-onboarding-modal]').getByRole('button', { name: /^Chat\b/ })
+  ).toHaveAttribute('aria-pressed', 'true')
+}
+
+async function assertPreferenceWriteFailure(page: Page): Promise<void> {
+  const onboarding = await page.evaluate(() => window.api.onboarding.get())
+  await page.evaluate(() => {
+    const store = window.__store!
+    const { updateSettingsOrThrow } = store.getState()
+    store.setState({
+      updateSettingsOrThrow: async (updates, onAcknowledged) => {
+        if (updates.agentDefaultSurface === 'chat') {
+          store.setState({ updateSettingsOrThrow })
+          throw new Error('Isolated test preference write failure')
+        }
+        await updateSettingsOrThrow(updates, onAcknowledged)
+      }
+    })
+  })
+  await page.getByRole('button', { name: 'Set up later' }).click()
+  await expect(page.getByText('Could not save progress', { exact: true })).toBeVisible()
+  await expect(
+    page.locator('[data-onboarding-modal]').getByRole('button', { name: /^Chat\b/ })
+  ).toHaveAttribute('aria-pressed', 'true')
+  expect(await page.evaluate(() => window.api.onboarding.get())).toEqual(onboarding)
+}
+
+async function assertLiveHomeTerminal(electronApp: ElectronApplication, vshuPage: Page) {
   const homePath = await electronApp.evaluate(({ app }) => app.getPath('home'))
   await waitForActiveWorktree(vshuPage)
   await ensureTerminalVisible(vshuPage, 30_000)
   await waitForActiveTerminalManager(vshuPage, 30_000)
   const ptyId = await waitForActivePanePtyId(vshuPage, 30_000)
   await expect.poll(() => vshuPage.evaluate((id) => window.api.pty.hasPty(id), ptyId)).toBe(true)
+  await waitForTerminalOutput(vshuPage, GOLDEN_STUB_READY_MARKER, 30_000)
+  await focusActiveTerminalInput(vshuPage)
+  await vshuPage.keyboard.type('exit')
+  await vshuPage.keyboard.press('Enter')
+  await waitForTerminalOutput(vshuPage, GOLDEN_STUB_EXIT_MARKER, 30_000)
 
   const marker = `vshu-e2e-fresh-${Date.now()}`
   await focusActiveTerminalInput(vshuPage)
@@ -75,4 +216,65 @@ test('fresh profile opens a live Home terminal @golden', async ({ electronApp, v
       { message: 'fresh Home terminal should report exactly the home directory' }
     )
     .toContain(normalizePath(homePath))
-})
+}
+
+for (const arm of ['control', 'treatment'] as const) {
+  test.describe(arm, () => {
+    test.use({ vshuAppExtraEnv: { VSHU_E2E_ONBOARDING_AGENT_SURFACE_ARM: arm } })
+
+    test('fresh profile opens a live Home terminal @golden', async ({ electronApp, vshuPage }) => {
+      await waitForSessionReady(vshuPage)
+      const modal = vshuPage.locator('[data-onboarding-modal]')
+      const title = modal.getByRole('heading', { name: 'How do you want to work with agents?' })
+      await expect(title).toBeVisible({ timeout: 30_000 })
+      await expect(
+        modal.getByText(
+          arm === 'control' ? 'Pick where new agents open.' : 'Change any time in Settings.',
+          {
+            exact: true
+          }
+        )
+      ).toBeVisible()
+      const telemetry = await vshuPage.evaluate(
+        async () => (await window.api.settings.get()).telemetry
+      )
+      expect(telemetry?.onboardingAgentSurfaceCohort).toBe(arm)
+      const chat = modal.getByRole(arm === 'treatment' ? 'button' : 'radio', { name: /^Chat\b/ })
+      await expect(chat).toHaveAttribute(
+        arm === 'treatment' ? 'aria-pressed' : 'aria-checked',
+        'true'
+      )
+      const surfaceBefore = await vshuPage.evaluate(
+        async () => (await window.api.settings.get()).agentDefaultSurface
+      )
+      if (arm === 'treatment') {
+        await assertHydrationGuard(vshuPage)
+        await assertBoundaryRetryGuard(vshuPage)
+        await chat.focus()
+        await vshuPage.keyboard.press('Tab')
+        await expect(modal.getByRole('button', { name: /^Terminal\b/ })).toBeFocused()
+        await vshuPage.keyboard.press('Tab')
+        await expect(modal.getByRole('button', { name: 'Set up later' })).toBeFocused()
+        await vshuPage.keyboard.press('Tab')
+        await expect(modal.getByRole('button', { name: /^Continue\b/ })).toBeFocused()
+        await assertPreferenceWriteFailure(vshuPage)
+        await chooseOnboardingAgentSurface(vshuPage, 'chat')
+        expect(
+          await vshuPage.evaluate(async () => (await window.api.settings.get()).agentDefaultSurface)
+        ).toBe(surfaceBefore)
+        await modal.getByRole('button', { name: 'Back' }).click()
+      }
+      await chooseOnboardingAgentSurface(vshuPage)
+      expect(
+        await vshuPage.evaluate(async () => (await window.api.settings.get()).agentDefaultSurface)
+      ).toBe(surfaceBefore)
+      await configureGoldenStubAgent(vshuPage)
+      await modal.getByRole('button', { name: /^Codex\b/ }).click()
+      await completeOnboarding(vshuPage)
+      await assertLiveHomeTerminal(electronApp, vshuPage)
+      if (arm === 'treatment') {
+        await assertSettingsBoundary(vshuPage)
+      }
+    })
+  })
+}

@@ -196,7 +196,7 @@ function primaryDropdownKind(
 // Force Push and Fetch are deliberate escape hatches, so an idle state does not hide them.
 const ALWAYS_LISTED_WHEN_ENABLED = new Set<DropdownActionKind>(['force_push', 'fetch'])
 
-// After an Vshu rebase: pulling merges the old copies back and a plain push is rejected.
+// After a Vshu rebase: pulling merges the old copies back and a plain push is rejected.
 const HIDDEN_AFTER_VSHU_REBASE = new Set<DropdownActionKind>([
   'pull',
   'sync',

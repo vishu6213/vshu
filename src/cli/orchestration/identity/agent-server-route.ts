@@ -97,7 +97,7 @@ export async function requirePeerMailCarrier(ctx: HandlerContext): Promise<void>
       'The Vshu running here is too old to carry mail to another server. Update or restart Vshu here, then send again. Nothing was sent.'
     )
   }
-  // An Vshu without it would drop the unknown field and deliver the mail here instead.
+  // A Vshu without it would drop the unknown field and deliver the mail here instead.
   if (
     onClient &&
     !result.capabilities?.includes(ORCHESTRATION_CLIENT_AGENT_ASKS_RUNTIME_CAPABILITY)

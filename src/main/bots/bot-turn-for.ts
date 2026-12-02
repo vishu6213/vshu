@@ -1,7 +1,7 @@
 // Whom a bot's running turn acts for, as its Slack actions tell Vshu Cloud (item 167): another Vshu bot
 // hears a post as that person, and a read by the owner's turn reads as the owner. Only the owner's own
-// turn says owner. A session other than the verified caller says none, so its post counts as no one,
-// not even the person its turn started for.
+// turn says owner. A request Vshu didn't verify as the chat itself (another session, or none it could
+// verify) says none, so its post counts as no one, not even the person its turn started for.
 import type { ConnectorTurnFor } from '../../shared/connectors/connector-cloud-contract'
 import { isVshuSessionId } from '../../shared/agent-session/identity/vshu-session-address'
 import { canonicalVshuSessionId } from '../runtime/orchestration/addressing/session-lineage/canonical-vshu-session-id'
@@ -14,15 +14,21 @@ export const sameSession = (a: string, b: string): boolean =>
   (isVshuSessionId(a) ? canonicalVshuSessionId(a) : a) ===
   (isVshuSessionId(b) ? canonicalVshuSessionId(b) : b)
 
-/** `callerSessionId`: the session the request came from, when Vshu knows it. `known`: the running
- *  turn, when the caller already read it. */
+/** Who asks: the host itself (a run's final result it delivers), or a request with the session Vshu
+ *  verified it came from; `undefined` when it verified none (a paired client, or no evidence). */
+export type BotTurnCaller = 'host' | { verifiedSessionId: string | undefined }
+
+/** `known`: the running turn, when the caller already read it. */
 export async function botTurnFor(
   runtime: VshuRuntimeService,
   sessionId: string,
-  callerSessionId: string | undefined,
+  caller: BotTurnCaller,
   known?: BotActingTurn
 ): Promise<ConnectorTurnFor> {
-  if (callerSessionId !== undefined && !sameSession(callerSessionId, sessionId)) {
+  if (
+    caller !== 'host' &&
+    (caller.verifiedSessionId === undefined || !sameSession(caller.verifiedSessionId, sessionId))
+  ) {
     return 'none'
   }
   try {

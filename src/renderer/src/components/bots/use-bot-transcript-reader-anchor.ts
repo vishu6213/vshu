@@ -30,16 +30,9 @@ export function useBotTranscriptReaderAnchor({
   contentRef: RefObject<HTMLElement | null>
   readerAtEnd: () => boolean
   scrollTo: (offset: number) => void
-}): { record: () => void; clear: () => void } {
+}): () => void {
   const anchor = useRef<Anchor | null>(null)
   const recordFrameRef = useRef<number | null>(null)
-  const clear = useCallback(() => {
-    if (recordFrameRef.current !== null) {
-      window.cancelAnimationFrame(recordFrameRef.current)
-      recordFrameRef.current = null
-    }
-    anchor.current = null
-  }, [])
   const record = useCallback(() => {
     if (recordFrameRef.current !== null) {
       return
@@ -73,7 +66,13 @@ export function useBotTranscriptReaderAnchor({
       record()
     })
     observer.observe(content)
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      if (recordFrameRef.current !== null) {
+        window.cancelAnimationFrame(recordFrameRef.current)
+        recordFrameRef.current = null
+      }
+    }
   }, [contentRef, readerAtEnd, record, scrollRef, scrollTo])
-  return { record, clear }
+  return record
 }

@@ -32,7 +32,12 @@ export class VshudActiveReadinessError extends Error {
 
 /** A launched vshud that did not publish acceptable readiness; inspection failures stay the base error. */
 export class VshudLaunchReadinessError extends VshudActiveReadinessError {
-  constructor(verdict: VshudReadinessFailureVerdict, message: string) {
+  constructor(
+    verdict: VshudReadinessFailureVerdict,
+    message: string,
+    /** A setup deferral code, when the host proved why the launch failed. */
+    readonly code?: string
+  ) {
     super(verdict, message)
     this.name = 'VshudLaunchReadinessError'
   }

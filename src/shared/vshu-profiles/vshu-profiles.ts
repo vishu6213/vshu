@@ -2,6 +2,7 @@ import './constants'
 import { VSHU_BROWSER_PARTITION } from '../browser/browser-session-partition'
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { VshuCloudCapabilities } from './vshu-cloud-capabilities'
+import type { VshuManagedAuthGateState } from './vshu-managed-policy'
 
 export const VSHU_PROFILE_INDEX_SCHEMA_VERSION = 1
 export const DEFAULT_LOCAL_VSHU_PROFILE_ID = 'local-default'
@@ -49,6 +50,7 @@ export type VshuProfileAuthStatus = {
   cloud?: VshuProfileCloudSummary
   organizations?: VshuCloudOrgSummary[]
   capabilities?: VshuCloudCapabilities
+  managedGate?: VshuManagedAuthGateState
   credentialError?: string
   setupMessage?: string
 }

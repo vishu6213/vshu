@@ -83,7 +83,7 @@ export const ORCHESTRATION_CALLER_METHODS = [
               live: true
             }
           : null,
-      // An Vshu-launched agent's own pane and launch secret prove it is one; no hook needs to have fired.
+      // A Vshu-launched agent's own pane and launch secret prove it is one; no hook needs to have fired.
       terminal:
         !orchestrationCaller &&
         runtime.verifyOrchestrationCompatibilityCaller(orchestrationCompatibilityEvidence, {
@@ -101,7 +101,7 @@ export const ORCHESTRATION_CALLER_METHODS = [
       if (!isVshuSessionId(params.sessionId)) {
         throw new OrchestrationError(
           CODES.unknown,
-          `${params.sessionId} is not an Vshu session ID.`,
+          `${params.sessionId} is not a Vshu session ID.`,
           { effectsApplied: false }
         )
       }
@@ -111,7 +111,8 @@ export const ORCHESTRATION_CALLER_METHODS = [
   }),
   defineOrchestrationMethod({
     name: 'orchestration.partyLocation',
-    access: { kind: 'reads', targets: { address: 'party', messageIds: 'message' } },
+    // Answered from this Vshu's records, as partyOpen is: a paired server's answer is in its own terms.
+    access: { kind: 'localOnly', targets: { address: 'party', messageIds: 'message' } },
     permission: 'workspace',
     params: PartyLocationParams,
     // Resolve the chat sender's live /clear successor on its owning host.

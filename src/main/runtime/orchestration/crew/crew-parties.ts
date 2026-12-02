@@ -66,7 +66,7 @@ export function createCrewPartyRegistry({
         heads[0],
         [...component].sort().map((id) => {
           if (!isVshuSessionId(id)) {
-            throw new Error(`Not an Vshu session id: ${id}`)
+            throw new Error(`Not a Vshu session id: ${id}`)
           }
           return formatVshuSessionAddress(id)
         })

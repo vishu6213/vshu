@@ -25,6 +25,7 @@ import {
   resumeRuntimeEnvironmentStatus
 } from '../../ssh/ssh-host-user-disconnect'
 import { releaseUnlinkedHostTransport } from '../../ssh/ssh-session-teardown'
+import { forgetWslHostEnvironment } from '../../wsl/wsl-host-forget'
 import type { ManagedServerActions } from '../../../runtime/hosts/management/managed-server-actions-registry'
 import {
   retireRemovedRuntimeEnvironment,
@@ -57,7 +58,8 @@ export function createManagedVshudActions(
     releaseHostTransport: releaseUnlinkedHostTransport
   }
   return {
-    status: (selector) => getManagedVshudRuntimeStatus(userDataPath(), selector),
+    status: (selector, options) =>
+      getManagedVshudRuntimeStatus(userDataPath(), selector, undefined, options),
     update: (selector, force, pastLiveTerminals, endInProcessTerminals) =>
       asExplicitServerAction(userDataPath(), selector, async () => {
         const result = await updateManagedVshudEnvironment(userDataPath(), {
@@ -105,8 +107,12 @@ export function createManagedVshudActions(
     },
     cancelStop: async (selector) => await cancelManagedVshudStop(userDataPath(), { selector }),
     forget: async (selector) => {
+      const wslHost = await forgetWslHostEnvironment(userDataPath(), selector, unlinkPolicy)
+      if (wslHost) {
+        return wslHost
+      }
       const result = await forgetManagedVshudEnvironment(userDataPath(), { selector }, unlinkPolicy)
-      if (result.outcome === 'forgotten') {
+      if (result.outcome === 'forgotten' && result.sshTargetId) {
         options.clearHostServerStatus(result.sshTargetId)
       }
       return result
@@ -117,7 +123,7 @@ export function createManagedVshudActions(
         { selector },
         unlinkPolicy
       )
-      if (result.outcome === 'forgotten') {
+      if (result.outcome === 'forgotten' && result.sshTargetId) {
         options.clearHostServerStatus(result.sshTargetId)
       }
       return result

@@ -10,6 +10,15 @@ export function getManagedVshudFenceEnvironmentId(
   return target?.vshudFence?.environmentId || null
 }
 
+/** Every server id a managed-host claim names: its fence and any unfinished setup. */
+export function getManagedVshudClaimEnvironmentIds(
+  target: Pick<SshTarget, 'vshudFence' | 'vshudProvisioning'>
+): string[] {
+  return [target.vshudFence?.environmentId, target.vshudProvisioning?.requestId].filter(
+    (id): id is string => id !== undefined
+  )
+}
+
 /** Reads a legacy `owner` fence, only to migrate it to `vshudFence` on load. */
 export function getLegacyManagedVshudOwnerEnvironmentId(
   owner: SshTargetOwner | undefined

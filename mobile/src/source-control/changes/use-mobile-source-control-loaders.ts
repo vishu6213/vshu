@@ -236,10 +236,7 @@ export function useMobileSourceControlLoaders(params: Params): MobileSourceContr
     if (statusRead?.kind === 'unavailable') {
       return {
         kind: 'unavailable',
-        message: t(
-          'sourceControl.loaders.updateDesktop',
-          'Update Vshu on this host to use Source Control on mobile.'
-        )
+        message: t('sourceControl.loaders.needsNewerVshu', 'Source control needs a newer version.')
       }
     }
     if (!statusEnabled) {

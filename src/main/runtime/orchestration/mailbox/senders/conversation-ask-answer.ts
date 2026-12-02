@@ -5,7 +5,7 @@ import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { MessageRow } from '../../db/orchestration-records'
 import { canonicalVshuSessionId } from '../../addressing/session-lineage/canonical-vshu-session-id'
 import { isVshuSessionId } from '../../../../../shared/agent-session/identity/vshu-session-address'
-import { BOT_ITEM_MAIL_SENDER } from '../../../../../shared/bots/bot-item-note-runs'
+import { BOT_ITEM_MAIL_SENDER } from '../../../../../shared/bots/bot-item-mail-sender'
 
 /** The request a reply answers: its answer payload names it, else its thread is it. */
 function answeredRequestId(

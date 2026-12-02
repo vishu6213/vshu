@@ -1,4 +1,5 @@
 import { ipcMain } from 'electron'
+import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import { registerManagedServerActions } from '../../../runtime/hosts/management/managed-server-actions-registry'
 import {
   createManagedVshudActions,
@@ -8,11 +9,14 @@ import {
 } from './managed-vshud-actions'
 import { requiredString } from './vshud-runtime-lifecycle-handlers'
 
-export function registerVshudRuntimeMaintenanceHandlers(options: ManagedVshudActionOptions): void {
+export function registerVshudRuntimeMaintenanceHandlers(
+  options: ManagedVshudActionOptions,
+  ipc: IpcHandleRegistrar = ipcMain
+): void {
   const actions = createManagedVshudActions(options)
   // CLI runtime RPC uses these same managedServer actions.
   registerManagedServerActions(actions)
-  ipcMain.handle(
+  ipc.handle(
     'runtimeEnvironments:updateVshud',
     async (
       _event,
@@ -38,18 +42,18 @@ export function registerVshudRuntimeMaintenanceHandlers(options: ManagedVshudAct
       )
     }
   )
-  ipcMain.handle('runtimeEnvironments:rollbackVshud', async (_event, args: { selector: string }) =>
+  ipc.handle('runtimeEnvironments:rollbackVshud', async (_event, args: { selector: string }) =>
     actions.rollback(requiredString(args?.selector, 'Server'))
   )
-  ipcMain.handle(
+  ipc.handle(
     'runtimeEnvironments:recoverVshud',
     async (_event, args: { selector: string; acceptChangedState?: boolean }) =>
       actions.recover(requiredString(args?.selector, 'Server'), args?.acceptChangedState === true)
   )
-  ipcMain.handle('runtimeEnvironments:restartVshud', async (_event, args: { selector: string }) =>
+  ipc.handle('runtimeEnvironments:restartVshud', async (_event, args: { selector: string }) =>
     restartManagedVshud(options, requiredString(args?.selector, 'Server'))
   )
-  ipcMain.handle(
+  ipc.handle(
     'runtimeEnvironments:reclaimVshudStaleLock',
     async (_event, args: { selector: string; yes?: boolean; expectNonce?: string }) =>
       reclaimManagedVshudStaleLock(
@@ -61,15 +65,13 @@ export function registerVshudRuntimeMaintenanceHandlers(options: ManagedVshudAct
           : { yes: false }
       )
   )
-  ipcMain.handle('runtimeEnvironments:stopVshud', async (_event, args: { selector: string }) =>
+  ipc.handle('runtimeEnvironments:stopVshud', async (_event, args: { selector: string }) =>
     actions.stop(requiredString(args?.selector, 'Server'))
   )
-  ipcMain.handle(
-    'runtimeEnvironments:cancelVshudStop',
-    async (_event, args: { selector: string }) =>
-      actions.cancelStop(requiredString(args?.selector, 'Server'))
+  ipc.handle('runtimeEnvironments:cancelVshudStop', async (_event, args: { selector: string }) =>
+    actions.cancelStop(requiredString(args?.selector, 'Server'))
   )
-  ipcMain.handle('runtimeEnvironments:forgetVshud', async (_event, args: { selector: string }) =>
+  ipc.handle('runtimeEnvironments:forgetVshud', async (_event, args: { selector: string }) =>
     actions.forget(requiredString(args?.selector, 'Server'))
   )
 }

@@ -11,6 +11,7 @@ export type ResourceOwnerUsage = { memory: number }
 /** Vshu's tracked memory by who started it, so no single total reads as Vshu's own usage. */
 export type ResourceOwnerSplit = {
   vshu: ResourceOwnerUsage
+  browsers?: ResourceOwnerUsage
   agents: ResourceOwnerUsage
   yourProcesses: ResourceOwnerUsage
 }
@@ -38,7 +39,13 @@ export function splitSnapshotByOwner(
       ;(isAgent ? agents : yourProcesses).memory += session.memory
     }
   }
-  return { vshu: { memory: snapshot.app.memory }, agents, yourProcesses }
+  const browserMemory = snapshot.browserProcesses?.memory ?? 0
+  return {
+    vshu: { memory: snapshot.app.memory },
+    ...(browserMemory > 0 ? { browsers: { memory: browserMemory } } : {}),
+    agents,
+    yourProcesses
+  }
 }
 
 /** Agent processes no listed chat row accounts for, such as a server several chats share. */

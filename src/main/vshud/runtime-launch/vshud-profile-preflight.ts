@@ -8,6 +8,7 @@ import {
   VSHUD_PROFILE_PREFLIGHT_TIMEOUT_MS,
   parseVshudProfilePreflight,
   vshudProfilePreflightResponseSchema,
+  type VshudPreflightRuntimeIdentity,
   type VshudProfilePreflightResponse
 } from '../../../shared/remote-runtime/vshud-distribution/vshud-profile-preflight'
 import { readVshudArtifactIdentity } from '../artifact-slots/vshud-artifact-identity'
@@ -17,6 +18,7 @@ import {
   VSHUD_VERSION_FILENAME
 } from '../../../shared/remote-runtime/vshud-distribution/vshud-artifacts'
 import { VSHUD_NODE_RUNTIME_IDENTITY } from '../../../shared/remote-runtime/vshud-distribution/vshud-node-runtime-identity'
+import { isBunCompiledExecutable } from '../../../shared/runtime/bun-compiled-executable'
 import { runProcess } from '@vshu/process-host'
 import { preflightVshudNativeRuntime } from '../native-runtime/vshud-runtime-native-preflight'
 import { vshudCompileCacheEnv } from './vshud-compile-cache'
@@ -81,12 +83,20 @@ export function forgetBundledVshudStartupQualification(): void {
   pendingQualification = null
 }
 
+function currentVshudPreflightRuntimeIdentity(): VshudPreflightRuntimeIdentity {
+  return isBunCompiledExecutable()
+    ? { runtime: 'bun', runtimeVersion: process.versions.bun ?? process.versions.node }
+    : VSHUD_NODE_RUNTIME_IDENTITY
+}
+
 async function runStartupPreflightChild(directory: string, identity: string): Promise<void> {
   const nonce = randomUUID()
   // Keep disposable SQLite ownership and native state out of the serving process.
   const result = await runProcess({
     program: process.execPath,
-    args: [join(directory, VSHUD_SERVER_ENTRY_FILENAME), VSHUD_STARTUP_PREFLIGHT_FLAG, nonce],
+    args: isBunCompiledExecutable()
+      ? [VSHUD_STARTUP_PREFLIGHT_FLAG, nonce]
+      : [join(directory, VSHUD_SERVER_ENTRY_FILENAME), VSHUD_STARTUP_PREFLIGHT_FLAG, nonce],
     // Reuse the serving runtime code cache for this identical bundle.
     env: { ...process.env, VSHU_BACKGROUND_LAUNCH: '1', ...vshudCompileCacheEnv(directory) },
     timeoutMs: VSHUD_PROFILE_PREFLIGHT_TIMEOUT_MS,
@@ -98,7 +108,12 @@ async function runStartupPreflightChild(directory: string, identity: string): Pr
     throw new Failure(`The bundled Vshu runtime failed readiness: ${result.stderr}`)
   }
   try {
-    parseVshudProfilePreflight(result.stdout, nonce, VSHUD_NODE_RUNTIME_IDENTITY, identity)
+    parseVshudProfilePreflight(
+      result.stdout,
+      nonce,
+      currentVshudPreflightRuntimeIdentity(),
+      identity
+    )
   } catch (cause) {
     throw new VshudBundledRuntimeError('The bundled runtime returned invalid readiness identity', {
       cause
@@ -135,11 +150,13 @@ export async function runVshudProfilePreflight(
   if (isRunningAsBundledVshudRuntime(directory)) {
     await preflightVshudNativeRuntime(options)
   }
+  const runtimeIdentity = isBunCompiledExecutable()
+    ? { runtime: 'bun' as const, runtimeVersion: process.versions.bun ?? process.versions.node }
+    : { runtime: 'node' as const, runtimeVersion: process.versions.node }
   const response: VshudProfilePreflightResponse = {
     type: 'vshu_profile_state_ready',
     nonce: checkedNonce,
-    runtime: 'node',
-    runtimeVersion: process.versions.node,
+    ...runtimeIdentity,
     artifactVersion,
     ...result,
     ...(options.servedUserDataPath === undefined

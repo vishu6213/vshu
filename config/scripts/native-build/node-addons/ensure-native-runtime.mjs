@@ -317,7 +317,11 @@ function loadNativeModule(moduleName) {
     const windowsProcessTree = require(moduleName)
     assertWindowsProcessTreeCreationTime({ module: windowsProcessTree })
     // A stale build that still loads lacks the job exports shared Codex servers use.
-    if (typeof windowsProcessTree.createKillOnCloseJob !== 'function') {
+    if (
+      typeof windowsProcessTree.createKillOnCloseJob !== 'function' ||
+      typeof windowsProcessTree.releaseJob !== 'function' ||
+      typeof windowsProcessTree.spawnSuspendedInJob !== 'function'
+    ) {
       // The pinned upstream prebuilt (no MSVC on this host) predates the job exports; the app
       // checks for them at runtime and Windows Codex chats then keep their own server.
       if (shouldUseUpstreamReleaseAddons()) {

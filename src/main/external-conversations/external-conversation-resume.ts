@@ -32,7 +32,7 @@ export async function chatAwaitsResume(
     if (pauses.some((pause) => pause.reason === 'failed')) {
       return true
     }
-    // Or its newest turn an Vshu quit, crash or update cut, which its conversation reads as failed.
+    // Or its newest turn a Vshu quit, crash or update cut, which its conversation reads as failed.
     const cut = await journal.reads.vshuStopCut()
     if (!cut || !conversation) {
       return cut !== null

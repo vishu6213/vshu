@@ -5,7 +5,7 @@ import type {
   VshuAccountSignInIntent,
   VshuAccountSignInPrompt
 } from '../../shared/vshu-account-server-sign-in'
-import type { CallerOwnedSignInChannel } from '../runtime/caller-owned-sign-in-flows'
+import type { CallerOwnedSignInChannel } from '../runtime/caller-owned-sign-in-contract'
 import type { VshuAccountService } from './vshu-account-service'
 import {
   getVshuCloudAuthConfig,

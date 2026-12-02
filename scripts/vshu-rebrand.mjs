@@ -79,6 +79,7 @@ const RULES = [
   // Generic, case-preserving. Lowercase only at a word start (or after an
   // escape like \n or \b) so errorcategory / googleapiforcaller are untouched.
   [/(?:(?<![A-Za-z])|(?<=\\[a-z]))(?:orca|helix)/g, 'vshu'],
+  [/\b([Aa])n (?=(?:Orca|Helix)\b)/g, '$1 '],
   [/(?:Orca|Helix)/g, 'Vshu'],
   [/(?<![A-Z])(?:ORCA|HELIX)/g, 'VSHU']
 ]

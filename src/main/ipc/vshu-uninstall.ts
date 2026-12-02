@@ -1,6 +1,7 @@
 import { once } from 'node:events'
 import { homedir } from 'node:os'
 import { app, ipcMain, shell } from 'electron'
+import type { IpcHandleRegistrar } from './lazy-ipc-handle-group'
 import { spawnDetachedWithoutInheritance } from '@vshu/process-host/isolated-detached-spawn'
 import {
   VSHU_UNINSTALL_STEPS,
@@ -72,16 +73,19 @@ async function openWindowsUninstaller(appPath: string | null): Promise<void> {
   await once(child, 'spawn')
 }
 
-export function registerVshuUninstallHandlers(store: Store): void {
+export function registerVshuUninstallHandlers(
+  store: Store,
+  ipc: IpcHandleRegistrar = ipcMain
+): void {
   // Steps update the plan the renderer last read, so retries keep earlier results.
   let current: VshuUninstallPlan | null = null
 
-  ipcMain.handle('vshuUninstall:getPlan', async (): Promise<VshuUninstallPlan> => {
+  ipc.handle('vshuUninstall:getPlan', async (): Promise<VshuUninstallPlan> => {
     current = await buildVshuUninstallPlan(await createHost(store))
     return current
   })
 
-  ipcMain.handle(
+  ipc.handle(
     'vshuUninstall:runStep',
     async (_event, args: VshuUninstallRunStepArgs): Promise<VshuUninstallPlan> => {
       if (!VSHU_UNINSTALL_STEPS.includes(args?.step)) {
@@ -101,7 +105,7 @@ export function registerVshuUninstallHandlers(store: Store): void {
     }
   )
 
-  ipcMain.handle(
+  ipc.handle(
     'vshuUninstall:finish',
     async (_event, action: VshuUninstallFinishAction): Promise<void> => {
       const appPath = current?.appPath ?? (await createHost(store)).identity.appPath

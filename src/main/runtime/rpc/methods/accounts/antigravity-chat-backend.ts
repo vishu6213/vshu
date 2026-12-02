@@ -1,3 +1,4 @@
+import { isAbsolute } from 'node:path'
 import type {
   AntigravityAccountState,
   AntigravityAccountTarget
@@ -21,28 +22,34 @@ import {
 } from '../../../../antigravity/antigravity-chat-route'
 import { withTimeout } from '../../../../../shared/concurrency/promise-timeout-fallback'
 import { antigravityUsesFileStoreAsync } from '../../../../antigravity/native-file-credentials'
+import { envSelectsAgyAdcAuth } from '../../../../antigravity/antigravity-chat-credential'
 
 const CHAT_BACKEND_WAIT_MS = 1_500
 const LAUNCH_HOME_WAIT_MS = 1_000
 
+/** The agy new chats on this host would run, found where launches look; bare when absent. */
+async function hostAgyInput(runtime: VshuRuntimeService) {
+  const settings = runtime.requireStore().getSettings()
+  const env = await resolveHostStructuredAgentLaunchEnvironment('antigravity', settings)
+  // Someone is looking (a chat or Settings), so agy may be started once to answer.
+  return acpHostBackendInput(ANTIGRAVITY_LAUNCH_SPEC, env, getProfileUserDataPath(), settings, {
+    startsProgram: true
+  })
+}
+
 /** Where new chats on this host run, and agy's own sign-in for those on its home. */
-async function hostChatRoute(runtime: VshuRuntimeService) {
+async function hostChatRoute(
+  runtime: VshuRuntimeService,
+  input?: Awaited<ReturnType<typeof hostAgyInput>>
+) {
   const settings = runtime.requireStore().getSettings()
   const vshuHome = !savedChatAuthIsPersonal(settings.antigravityChatAuth)
   // Enterprise runs on Vshu's home but with agy's login, so its sign-in is read too.
   if (vshuHome && !savedChatAuthUsesAgyLogin(settings.antigravityChatAuth)) {
     return { agy: false as const, vshuHome }
   }
-  const env = await resolveHostStructuredAgentLaunchEnvironment('antigravity', settings)
-  // Someone is looking (a chat or Settings), so agy may be started once to answer.
-  const input = await acpHostBackendInput(
-    ANTIGRAVITY_LAUNCH_SPEC,
-    env,
-    getProfileUserDataPath(),
-    settings,
-    { startsProgram: true }
-  )
-  return { agy: input ? await antigravityAgySignIn(input) : ('unknown' as const), vshuHome }
+  const agy = input === undefined ? await hostAgyInput(runtime) : input
+  return { agy: agy ? await antigravityAgySignIn(agy) : ('unknown' as const), vshuHome }
 }
 
 /** Asks agy's sign-in for Google-account chats without waiting, so every surface that subscribes
@@ -74,6 +81,14 @@ export function sharedAgyLaunchHome(runtime: VshuRuntimeService): Promise<string
   )
 }
 
+/** agy in the terminal and on agy's own home starts with the shell's AGY_ADC_AUTH. */
+async function agyLaunchUsesAdc(runtime: VshuRuntimeService): Promise<boolean> {
+  const settings = runtime.requireStore().getSettings()
+  return envSelectsAgyAdcAuth(
+    await resolveHostStructuredAgentLaunchEnvironment('antigravity', settings)
+  )
+}
+
 /** Adds whether new chats on this host run on agy, and so on the account these rows switch. */
 export async function withAntigravityChatBackend(
   runtime: VshuRuntimeService,
@@ -84,19 +99,38 @@ export async function withAntigravityChatBackend(
   if (target.runtime !== 'host') {
     return state
   }
-  // A cold agy check takes seconds; the rows don't wait for it, and a later refresh shows it.
-  const route = await withTimeout(
-    hostChatRoute(runtime).catch(() => ({ agy: 'unknown' as const, vshuHome: false })),
+  // Found as a launch finds it (PATH, then Google's install folders), on the host, not in WSL.
+  const input = await withTimeout(
+    hostAgyInput(runtime).catch(() => null),
     CHAT_BACKEND_WAIT_MS,
     null
   )
+  const installed = input ? { agyInstalled: isAbsolute(input.command) } : {}
+  // A cold agy check takes seconds; the rows don't wait for it, and a later refresh shows it.
+  const [route, adc] = await Promise.all([
+    withTimeout(
+      hostChatRoute(runtime, input ?? undefined).catch(() => ({
+        agy: 'unknown' as const,
+        vshuHome: false
+      })),
+      CHAT_BACKEND_WAIT_MS,
+      null
+    ),
+    withTimeout(
+      agyLaunchUsesAdc(runtime).catch(() => false),
+      CHAT_BACKEND_WAIT_MS,
+      false
+    )
+  ])
+  const withAdc: AntigravityAccountState = adc ? { ...state, agyAdcAuth: true } : state
   if (route === null) {
-    return state
+    return { ...withAdc, ...installed }
   }
   const agy = route.vshuHome ? false : route.agy
   const version = agy === 'signedIn' ? readyAntigravityHostAcpVersion() : null
   return {
-    ...state,
+    ...withAdc,
+    ...installed,
     chatUsesAgy: agy === 'signedIn',
     chatAgySignedOut: agy === 'signedOut',
     ...(route.vshuHome ? { chatKeyOnAgy: true } : {}),

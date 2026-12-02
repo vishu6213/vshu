@@ -83,7 +83,7 @@ export function windowsVshudLaunchCommand(
 ): string {
   const dir = spec.remoteInstallDir
   return vshudWindowsNodeCommandLine(slotRuntime, [
-    slotEntry,
+    ...(slotEntry ? [slotEntry] : []),
     WINDOWS_BREAKAWAY_LAUNCH_FLAG,
     // CREATE_ALWAYS removes stale readiness before the launcher returns.
     WINDOWS_BREAKAWAY_STDOUT_FLAG,

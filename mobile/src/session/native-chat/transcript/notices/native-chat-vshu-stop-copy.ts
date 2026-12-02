@@ -22,6 +22,15 @@ export function nativeChatVshuStopSay(t: Translate): NativeChatVshuStopSay {
           'Vshu on {{machine}} stopped unexpectedly while this response was in progress.',
           { machine }
         ),
+      reboot: () =>
+        t('chat.vshuStop.reboot', '{{machine}} restarted while this response was in progress.', {
+          machine
+        }),
+      rebootUnnamed: () =>
+        t(
+          'chat.vshuStop.rebootUnnamed',
+          'The remote server restarted while this response was in progress.'
+        ),
       remote: () =>
         t(
           'chat.vshuStop.remote',

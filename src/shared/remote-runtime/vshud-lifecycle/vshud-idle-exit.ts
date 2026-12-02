@@ -1,5 +1,6 @@
 /** Managed SSH vshud stops after 15 unused minutes like the relay; the next connect restarts it. */
 import { z } from 'zod'
+import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 
 /** Test-only quiet period; a client forwards it to the servers it launches. */
 export const VSHUD_E2E_IDLE_TIMEOUT_ENV = 'VSHU_E2E_VSHUD_IDLE_TIMEOUT_MS'
@@ -34,15 +35,17 @@ export function readVshudIdleTimeoutMs(env: NodeJS.ProcessEnv): number | null {
 /** Written to the data root just before an idle stop; the next start reports and clears it. */
 export const VSHUD_IDLE_STOP_RECORD_FILENAME = 'vshud-idle-stop.json'
 
-export const VshudIdleStopRecordSchema = z.object({
-  schemaVersion: z.literal(1),
-  kind: z.literal('vshud_idle_stop'),
-  pid: z.number().int().positive(),
-  version: z.string().max(255),
-  quietSince: z.iso.datetime({ offset: true }),
-  stoppedAt: z.iso.datetime({ offset: true }),
-  idleTimeoutMs: z.number().int().positive()
-})
+export const VshudIdleStopRecordSchema = lazyZodSchema(() =>
+  z.object({
+    schemaVersion: z.literal(1),
+    kind: z.literal('vshud_idle_stop'),
+    pid: z.number().int().positive(),
+    version: z.string().max(255),
+    quietSince: z.iso.datetime({ offset: true }),
+    stoppedAt: z.iso.datetime({ offset: true }),
+    idleTimeoutMs: z.number().int().positive()
+  })
+)
 
 export type VshudIdleStopRecord = z.infer<typeof VshudIdleStopRecordSchema>
 

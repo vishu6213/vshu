@@ -4,6 +4,7 @@ import {
   VSHUD_LAUNCHER_FILENAME,
   VSHUD_SERVER_ENTRY_FILENAME
 } from '../../../shared/remote-runtime/vshud-distribution/vshud-artifacts'
+import { VSHUD_STANDALONE_POSIX_EXECUTABLE } from '../../../shared/remote-runtime/vshud-distribution/vshud-standalone-executable'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import {
   isWindowsRemoteHost,
@@ -25,6 +26,10 @@ import {
   posixProcessAliveShellFunction,
   posixProcessArgsShellFunction
 } from './vshud-remote-host-support'
+import {
+  posixSlotProcessScanShellFunction,
+  writeVshudPidAtomicallyCommand
+} from './vshud-remote-pid-marker'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import { selectVshudSlotRuntimeCommand } from './vshud-remote-runtime'
 import { VSHUD_STOP_REQUEST_FILENAME } from '../../../shared/remote-runtime/vshud-lifecycle/vshud-stop-request'
@@ -88,9 +93,12 @@ export function vshudLaunchCommand(
   const log = quotePosixShell(VSHUD_LOG_FILENAME)
   // PID writes run outside nohup’s backgrounded cd; reuse one absolute path to stay within command budgets.
   const pidFile = '"$vshud_pid"'
-  // Liveness matches runtime argv against the absolute entry path.
+  // Liveness matches runtime argv against the absolute entry or standalone binary path.
   const entry = quotePosixShell(
     joinRemotePath(host, spec.remoteInstallDir, VSHUD_LAUNCHER_FILENAME)
+  )
+  const standalone = quotePosixShell(
+    joinRemotePath(host, spec.remoteInstallDir, VSHUD_STANDALONE_POSIX_EXECUTABLE)
   )
   const baseDir = remoteDirname(spec.remoteInstallDir.replace(/\/+$/u, ''), host)
   // Tighten only the managed root, never an unrelated custom-slot parent.
@@ -114,28 +122,31 @@ export function vshudLaunchCommand(
     'vshud_login_umask=$(umask);',
     // Pairing-token artifacts need umask 077 from creation; semicolon also covers the external PID write.
     'umask 077;',
+    // A failed write must not leave the previous run's PID to be judged instead (#51014). Not in the
+    // && chain: nohup backgrounds that whole chain, where this would race the PID write below.
+    `rm -f ${pidFile};`,
     // Tighten existing artifacts best-effort; umask cannot repair their modes.
     `{ chmod 700 ${privateDirs.map(quotePosixShell).join(' ')} 2>/dev/null || :; } &&`,
     `cd ${dir} &&`,
     `${selectVshudSlotRuntimeCommand(host, spec.remoteInstallDir, spec.nodePath)} &&`,
+    `if [ -x ${standalone} ]; then vshud_launch_entry=; vshud_launch_v8_flags=; else vshud_launch_entry=${entry}; vshud_launch_v8_flags=${quotePosixShell(VSHUD_RUNTIME_V8_FLAGS)}; fi &&`,
     // Truncate so relaunch cannot activate on the previous process’s readiness.
     `: > ${readiness} &&`,
     // Required: truncating redirects retain old file modes.
     `chmod 600 ${readiness} &&`,
     `{ chmod 600 ${pidFile} ${log} 2>/dev/null || :; } &&`,
     `rm -f ${quotePosixShell(VSHUD_STOP_REQUEST_FILENAME)} &&`,
-    ...(detach === 'setsid' ? [`rm -f ${pidFile} &&`] : []),
     ...(detach === 'setsid'
-      ? setsidLaunchTail(entry, spec, readiness, log, pidFile, launchEnv, hostEnv)
+      ? setsidLaunchTail(spec, readiness, log, pidFile, launchEnv, hostEnv)
       : [
           // Open redirects under 077 before restoring daemon login umask.
           '{ umask "$vshud_login_umask" &&',
           ...launchEnv,
           // exec keeps $! equal to runtime PID; in-place launcher loading also preserves older clients’ argv checks.
-          `exec nohup "$vshud_runtime" $vshud_runtime_flags ${VSHUD_RUNTIME_V8_FLAGS} ${entry}`,
+          'exec nohup "$vshud_runtime" $vshud_runtime_flags $vshud_launch_v8_flags ${vshud_launch_entry:+"$vshud_launch_entry"}',
           `--json --bind ${quotePosixShell(spec.bindHost)} --port ${String(spec.port)};`,
           `} > ${readiness} 2>> ${log} < /dev/null &`,
-          `echo $! > ${pidFile} &&`,
+          `${writeVshudPidAtomicallyCommand('$!', '$vshud_pid')} &&`,
           ...(recordSession
             ? [`${writeVshudLaunchSshSessionCommand(host, spec.userDataDir)} &&`]
             : []),
@@ -146,7 +157,6 @@ export function vshudLaunchCommand(
 
 /** setsid -f exits its parent, so the exec child records $$; BusyBox uses background setsid without -f. */
 function setsidLaunchTail(
-  entry: string,
   spec: VshudLaunchSpec,
   readiness: string,
   log: string,
@@ -161,9 +171,9 @@ function setsidLaunchTail(
     ...hostEnv.map(launchEnvAssignment),
     'sh -c \'vshud_detach() { if setsid -f true >/dev/null 2>&1; then setsid -f "$@"; ' +
       'else setsid "$@" & fi; }; vshud_detach "$@"\' vshud-detach',
-    `sh -c 'echo $$ > "$1" && umask "$2" && shift 2 && exec "$@"' vshud-launch ${pidFile}`,
+    `sh -c '${writeVshudPidAtomicallyCommand('$$', '$1')} && umask "$2" && shift 2 && exec "$@"' vshud-launch ${pidFile}`,
     '"$vshud_login_umask"',
-    `"$vshud_runtime" $vshud_runtime_flags ${VSHUD_RUNTIME_V8_FLAGS} ${entry}`,
+    '"$vshud_runtime" $vshud_runtime_flags $vshud_launch_v8_flags ${vshud_launch_entry:+"$vshud_launch_entry"}',
     `--json --bind ${quotePosixShell(spec.bindHost)} --port ${String(spec.port)}`,
     `> ${readiness} 2>> ${log} < /dev/null &&`,
     `vshud_wait=0; while [ ! -s ${pidFile} ] && [ "$vshud_wait" -lt ${VSHUD_SETSID_PID_WAIT_TRIES} ];`,
@@ -218,20 +228,24 @@ export function vshudLivenessProbeCommand(
   const server = quotePosixShell(
     joinRemotePath(host, remoteInstallDir, VSHUD_SERVER_ENTRY_FILENAME)
   )
+  const standalone = quotePosixShell(
+    joinRemotePath(host, remoteInstallDir, VSHUD_STANDALONE_POSIX_EXECUTABLE)
+  )
   return [
     posixProcessAliveShellFunction({ refuseUnverifiable: true }),
     posixProcessArgsShellFunction(),
     // PID reuse needs argv identity; absent ps leaves conservative liveness checks to decide.
-    `vshud_launcher=${launcher}; vshud_server=${server};`,
+    `vshud_launcher=${launcher}; vshud_server=${server}; vshud_standalone=${standalone};`,
     // The probe's own shell, or the shell wrapping it, carries the slot paths in its argv; after a
     // restart either can hold the old PID. A shell elsewhere may be an older launcher's live parent.
     'vshud_reused() { { [ "$1" = "$$" ] || [ "$1" = "$PPID" ]; } && return 0; ' +
       'args=$(vshud_args "$1") && [ -n "$args" ] && ' +
-      'case "$args" in *"$vshud_launcher"* | *"$vshud_server"*) return 1;; *) return 0;; esac; };',
+      'case "$args" in *"$vshud_launcher"* | *"$vshud_server"* | *"$vshud_standalone"*) return 1;; *) return 0;; esac; };',
+    posixSlotProcessScanShellFunction(),
     `pid=$(cat ${pidFile} 2>/dev/null);`,
     'case "$pid" in',
-    `"" ) if [ -e ${pidFile} ] || [ -e ${readiness} ]; then echo UNKNOWN; else echo ${VSHUD_NEVER_LAUNCHED}; fi;;`,
-    '*[!0-9]* ) echo UNKNOWN;;',
+    `"" ) if [ -e ${pidFile} ] || [ -e ${readiness} ]; then vshud_unnamed; else echo ${VSHUD_NEVER_LAUNCHED}; fi;;`,
+    '*[!0-9]* ) vshud_unnamed;;',
     '* ) if vshud_reused "$pid"; then echo DEAD; elif vshud_alive "$pid"; then echo LIVE; else echo DEAD; fi;;',
     'esac'
   ].join(' ')

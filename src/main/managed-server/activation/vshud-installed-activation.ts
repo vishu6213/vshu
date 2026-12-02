@@ -92,6 +92,19 @@ export async function activateInstalledVshud(
   if (refusal) {
     return notActivated(VSHUD_ACTIVATION_POLICY_REFUSED_CODE, refusal)
   }
+  // Read the candidate's identity before any stop: a bundle without the Node launcher
+  // (e.g. a standalone Bun build) must refuse here, while the incumbent still serves.
+  let candidateBuildHash: string
+  try {
+    candidateBuildHash = computeLocalVshudBuildHash(options.localVshudDir)
+  } catch (error) {
+    return notActivated(
+      'vshud_candidate_identity_unreadable',
+      `The ${fullVersion} bundle at ${options.localVshudDir} has no readable launcher to prove ` +
+        `which build a launch serves: ${errorMessage(error)} Nothing was stopped.`,
+      { startCheckFailed: true }
+    )
+  }
   const asksCandidate = asksCandidateForLiveDaemons(census, options.force)
   if (
     plan.action === 'defer' &&
@@ -253,7 +266,7 @@ export async function activateInstalledVshud(
   const { verdict, launchError } = await launchAndJudgeVshudSlot(options, {
     remoteInstallDir: remoteDir,
     fullVersion,
-    buildHash: computeLocalVshudBuildHash(options.localVshudDir)
+    buildHash: candidateBuildHash
   })
   if (verdict.decision === 'reject') {
     const [code, reason] =

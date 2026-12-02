@@ -14,7 +14,7 @@ export type OrchestrationCallerRefusal = {
 /** Absent for non-session callers, unreachable runtimes or hosts predating orchestration.callerShow. */
 export type CliStatusCaller = OrchestrationCallerSession | OrchestrationCallerRefusal
 
-/** `null`: the caller is not an Vshu session. */
+/** `null`: the caller is not a Vshu session. */
 export type OrchestrationCallerShowResult = {
   caller: OrchestrationCallerSession | null
   /** True when this Vshu verified the calling terminal agent's launch. Absent from older Vshus. */
@@ -35,4 +35,7 @@ export type OrchestrationPartyLocation =
 export type OrchestrationPartyLocationResult = {
   location: OrchestrationPartyLocation | null
   lost?: 'chat' | 'terminal'
+  /** With a null location: the paired server (environment ID) this host started the party on,
+   *  which alone knows where it runs now. */
+  pairedServer?: string
 }

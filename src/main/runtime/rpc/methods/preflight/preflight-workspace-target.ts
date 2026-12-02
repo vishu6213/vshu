@@ -2,7 +2,10 @@ import type { VshuRuntimeService } from '../../../vshu-runtime'
 import { parseWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { resolveQualifiedFolderWorkspace } from '../../../../../shared/folder-workspaces/folder-workspace-execution-host'
-import { resolveWorkspaceAgentDetectionHost } from '../../../../preflight/workspace-agent-detection'
+import {
+  resolveConfiguredWindowsAgentDetectionHost,
+  resolveWorkspaceAgentDetectionHost
+} from '../../../../preflight/workspace-agent-detection'
 import { resolveWorktreeHostRouting } from '../../../workspaces/catalog/worktree-launch-host-repo'
 
 export async function resolveQualifiedAgentDetectionHost(
@@ -10,10 +13,18 @@ export async function resolveQualifiedAgentDetectionHost(
     VshuRuntimeService,
     'requireStore' | 'resolveAgentDetectionHost' | 'showManagedWorktree'
   >,
-  params: { worktreeId?: string; worktreeHostId?: ExecutionHostId; repoId?: string },
+  params: {
+    worktreeId?: string
+    worktreeHostId?: ExecutionHostId
+    repoId?: string
+    configuredWindowsRuntime?: true
+  },
   selectedWorktree?: Awaited<ReturnType<VshuRuntimeService['showManagedWorktree']>>,
   selectedFolder?: NonNullable<ReturnType<VshuRuntimeService['resolveManagedFolderWorkspace']>>
 ) {
+  if (params.configuredWindowsRuntime) {
+    return resolveConfiguredWindowsAgentDetectionHost(runtime.requireStore())
+  }
   const hostId = params.worktreeHostId
   if (!hostId || !params.worktreeId) {
     return runtime.resolveAgentDetectionHost(params.worktreeId, params.repoId)

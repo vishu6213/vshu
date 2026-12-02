@@ -28,16 +28,21 @@ export function canUseRepoWideTrust(
   return Boolean(trust[repoId]?.all) && !isVshuHookRepoIdOnSeveralHosts(repos, repoId)
 }
 
-/** Repo-wide trust; on a single host, an approval of any hook kind also trusts the repo. */
+/**
+ * Repo-wide trust; on a single host, an approval of any hook kind also trusts the repo.
+ * A folder's archive runs in the folder every workspace shares, so only Always trust covers it.
+ */
 export function isVshuHookRepoTrusted(
   trust: PersistedTrustedVshuHooks,
   repos: readonly { id: string }[],
-  repoId: string
+  repoId: string,
+  { sharedFolderArchive = false }: { sharedFolderArchive?: boolean } = {}
 ): boolean {
   if (canUseRepoWideTrust(trust, repos, repoId)) {
     return true
   }
   return (
+    !sharedFolderArchive &&
     !isVshuHookRepoIdOnSeveralHosts(repos, repoId) &&
     VSHU_HOOK_TRUST_KINDS.some(
       (kind) => approvedVshuHookContentHashes(trust, repoId, kind).length > 0

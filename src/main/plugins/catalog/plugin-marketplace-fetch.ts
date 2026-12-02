@@ -8,11 +8,8 @@ import {
   pluginCatalogSchema,
   pluginCatalogVersionError
 } from '../../../shared/plugins/catalog/plugin-catalog'
-import {
-  isPluginCatalogFileName,
-  PLUGIN_CATALOG_INDEX_FILE_NAMES,
-  withLegacyCatalogReleaseFields
-} from '../../../shared/plugins/catalog/plugin-catalog-legacy-names'
+// prettier-ignore
+import { isPluginCatalogFileName, PLUGIN_CATALOG_INDEX_FILE_NAMES, withLegacyCatalogReleaseFields } from '../../../shared/plugins/catalog/plugin-catalog-legacy-names'
 import { formatPluginSchemaIssues } from '../../../shared/plugins/manifest/plugin-schema-issues'
 import { gitExecFileAsyncBuffer } from '../../git/command-runner/git-exec-file'
 import {
@@ -126,7 +123,8 @@ async function readMarketplaceAtCommit(
   return extractCatalogImages(
     index,
     readBlob,
-    (entry, read) => fillMonorepoReleaseImages(entry, catalogUrl, read, memo),
+    (entry, read, remainingBudget) =>
+      fillMonorepoReleaseImages(entry, catalogUrl, read, memo, remainingBudget),
     memo
   )
 }
@@ -160,7 +158,8 @@ async function extractBatchedMarketplaceImages(
     const extracted = await extractCatalogImages(
       index,
       readBlob,
-      (entry, read) => fillMonorepoReleaseImages(entry, catalogUrl, read, state.memo),
+      (entry, read, remainingBudget) =>
+        fillMonorepoReleaseImages(entry, catalogUrl, read, state.memo, remainingBudget),
       state.memo
     )
     if (missing.size === 0) {

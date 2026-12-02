@@ -42,7 +42,7 @@ export function ServerVshuAccountPane({
         )
       : accountStatusCopy(undefined, undefined, t)
     : cantSave !== null
-      ? t('bots.host.notice.cantSave', '{{host}} can’t save an Vshu sign-in: {{reason}}', {
+      ? t('bots.host.notice.cantSave', '{{host}} can’t save a Vshu sign-in: {{reason}}', {
           host,
           reason: cantSave
         })

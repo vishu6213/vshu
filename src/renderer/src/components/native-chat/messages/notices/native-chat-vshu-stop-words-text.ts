@@ -12,6 +12,10 @@ const PIECES: Record<NativeChatVshuStopCopyId, (machine: string | undefined) => 
     translate('components.native-chat.notices.vshuStopQuit', COPY.quit, { machine }),
   crash: (machine) =>
     translate('components.native-chat.notices.vshuStopCrash', COPY.crash, { machine }),
+  reboot: (machine) =>
+    translate('components.native-chat.notices.vshuStopReboot', COPY.reboot, { machine }),
+  rebootUnnamed: () =>
+    translate('components.native-chat.notices.vshuStopRebootUnnamed', COPY.rebootUnnamed),
   remote: (machine) =>
     translate('components.native-chat.notices.vshuStopRemote', COPY.remote, { machine }),
   canContinue: () =>

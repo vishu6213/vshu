@@ -16,7 +16,9 @@ export const VSHUD_PROVIDER_EXEC_SLOT_FILE = 'provider-exec/vshu-provider-exec'
 
 /** Files every install path must mark executable; SFTP and plain copies drop the mode. */
 export function isVshudExecutableArtifact(filename: string): boolean {
-  return /(?:^|\/)(?:rg|spawn-helper|vshu-provider-exec|journal-file-lock)$/.test(filename)
+  return /(?:^|\/)(?:vshud|rg|spawn-helper|vshu-provider-exec|journal-file-lock|vshu-terminal-host|vshu-sidecar)$/.test(
+    filename
+  )
 }
 
 export function vshudBunRuntimeFilename(target: string): string {
@@ -162,7 +164,11 @@ export function vshudTemplatePackagedRipgrep(
   if (reference === undefined) {
     return null
   }
-  if (schemaVersion !== 4 || reference !== true || target.startsWith('darwin-')) {
+  if (
+    reference !== true ||
+    (schemaVersion === 4 && target.startsWith('darwin-')) ||
+    (schemaVersion !== 4 && schemaVersion !== 5)
+  ) {
     throw new Error(`Invalid packaged ripgrep reference for ${target}`)
   }
   return vshudRipgrepArtifact(target)
@@ -221,8 +227,11 @@ export function vshudMobileWebAssetFilenames(manifestText: string): string[] {
       throw new Error(`${VSHUD_MOBILE_WEB_MANIFEST} names an unsafe asset path: ${String(path)}`)
     }
     const slotPath = `${VSHUD_MOBILE_WEB_DIR}/${path}`
-    // The asset's brotli copy, served to phones that inflate it; mirrors mobileWebBundleBrotliPath.
-    return 'brotliByteLength' in entry ? [slotPath, `${slotPath}.br`] : [slotPath]
+    // Compressed non-entrypoint assets ship only as .br; entrypoint stays raw for direct HTML checks.
+    if ('brotliByteLength' in entry) {
+      return path === 'index.html' ? [slotPath, `${slotPath}.br`] : [`${slotPath}.br`]
+    }
+    return [slotPath]
   })
   return filenames.sort(compareCodeUnits)
 }
@@ -273,6 +282,8 @@ export const VSHUD_ARTIFACTS: readonly VshudArtifact[] = [
   { filename: 'claude-profile-setup-worker-entry.js' },
   // Claude fork and rewind copy a transcript in a worker thread, off the event loop.
   { filename: 'claude-conversation-fork-worker-entry.js' },
+  // Opening a saved Claude chat reads its active branch in a worker thread.
+  { filename: 'journal-claude-import-worker-entry.js' },
   // Stats & Usage scans this host's agent transcripts in a worker thread, off the event loop.
   { filename: 'usage-scan-worker-entry.js' },
   // Dictation loads the recognizer named by vshu serve (#31174).
@@ -301,6 +312,38 @@ export const VSHUD_ARTIFACTS: readonly VshudArtifact[] = [
 export const VSHUD_VERSION_FILENAME = '.version'
 export const VSHUD_TEMPLATE_MANIFEST_FILENAME = 'vshud-template.json'
 export const VSHUD_TEMPLATE_TARGETS_DIR = 'targets'
+
+const PACKAGED_COMMON_ALLOWED_PREFIXES = [
+  'app.asar.unpacked/out/mobile-web/',
+  'app.asar.unpacked/out/cli/',
+  'node_modules/'
+] as const
+
+/** Validates a Resources/-relative path used by schemaVersion 5 `packagedCommonPaths`. */
+export function isSafeVshudPackagedCommonPath(value: unknown): value is string {
+  if (
+    typeof value !== 'string' ||
+    value.length === 0 ||
+    value.includes('\\') ||
+    value.includes('\0') ||
+    value.includes(':')
+  ) {
+    return false
+  }
+  if (!PACKAGED_COMMON_ALLOWED_PREFIXES.some((prefix) => value.startsWith(prefix))) {
+    return false
+  }
+  return value
+    .split('/')
+    .every(
+      (segment) =>
+        segment !== '' &&
+        segment !== '.' &&
+        segment !== '..' &&
+        !segment.endsWith('.') &&
+        !segment.endsWith(' ')
+    )
+}
 
 /** Written last by the installer; its absence means a torn install. */
 export const VSHUD_INSTALL_COMPLETE_FILENAME = '.install-complete'

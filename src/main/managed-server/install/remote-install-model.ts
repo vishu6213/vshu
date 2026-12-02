@@ -6,10 +6,14 @@ import {
 } from '../../ssh/legacy-relay/endpoints/relay-install-artifacts'
 import {
   vshudArtifactFilenames,
+  VSHUD_CLI_ENTRY_FILENAME,
+  VSHUD_CLI_PACKAGE_FILENAME,
   VSHUD_INSTALL_COMPLETE_FILENAME,
   VSHUD_RUNTIMES_DIRNAME,
+  VSHUD_SERVER_TARGET_FILENAME,
   VSHUD_VERSION_FILENAME
 } from '../../../shared/remote-runtime/vshud-distribution/vshud-artifacts'
+import { vshudStandaloneTargetNativeArtifacts } from '../../../shared/remote-runtime/vshud-distribution/vshud-standalone-artifacts'
 import {
   isWindowsRemoteHost,
   type RemoteHostPlatform
@@ -46,6 +50,16 @@ export const VSHUD_INSTALL_MODEL: RemoteInstallModel = {
   installCompleteFilename: VSHUD_INSTALL_COMPLETE_FILENAME,
   // libc does not change slot filenames; require the manifest for hashed page assets.
   requiredArtifacts: (host) => vshudArtifactFilenames(`${host.os}-${host.arch}`, [])
+}
+
+export const VSHUD_STANDALONE_INSTALL_MODEL: RemoteInstallModel = {
+  ...VSHUD_INSTALL_MODEL,
+  requiredArtifacts: (host) => [
+    ...vshudStandaloneTargetNativeArtifacts(`${host.os}-${host.arch}`),
+    VSHUD_CLI_ENTRY_FILENAME,
+    VSHUD_CLI_PACKAGE_FILENAME,
+    VSHUD_SERVER_TARGET_FILENAME
+  ]
 }
 
 export const REMOTE_INSTALL_MODELS: readonly RemoteInstallModel[] = [

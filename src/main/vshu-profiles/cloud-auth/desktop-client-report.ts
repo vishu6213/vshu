@@ -6,6 +6,7 @@ import type { VshuCloudCapabilities } from '../../../shared/vshu-profiles/vshu-c
 import { getDesktopReportingOrgIds } from '../../../shared/vshu-profiles/vshu-cloud-team-policy'
 import type { VshuCloudSessionIdentity } from '../cloud-session/profile-cloud-session-store'
 import { getRequiredPluginFailureHeader } from '../../plugins/catalog/required-plugin-failures'
+import { isDeviceManaged } from '../managed-policy/managed-policy-state'
 
 let readUpdateStatus: (() => UpdateStatus) | undefined
 
@@ -63,6 +64,9 @@ export function collectAuthorizedDesktopReport(
   const label = hostname().slice(0, 256).toWellFormed()
   if (label) {
     fields.push(`label=${encodeURIComponent(label)}`)
+  }
+  if (isDeviceManaged()) {
+    fields.push('mdm=1')
   }
   const failures = getRequiredPluginFailureHeader(identity)
   return {

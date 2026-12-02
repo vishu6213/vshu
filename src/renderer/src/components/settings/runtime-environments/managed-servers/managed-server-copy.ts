@@ -5,7 +5,10 @@ import type {
 import type { VshudMigrationBlocker } from '../../../../../../shared/vshud-migration/vshud-migration-preflight'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import { VSHUD_UPDATE_WSL_MOVE_RUNNING_CODE } from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
+import {
+  VSHUD_HOST_NEWER_DEFERRAL_CODE,
+  VSHUD_UPDATE_WSL_MOVE_RUNNING_CODE
+} from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
 import { dependencyKindLabel } from './managed-server-dependency-kinds'
 
 export function migrationPhaseLabel(
@@ -148,6 +151,8 @@ const UNVERIFIABLE_CODES = new Set([
   'vshud_initial_runtime_unverifiable',
   'vshud_update_terminal_census_unavailable',
   'vshud_update_daemon_protocol_unverifiable',
+  'vshud_incumbent_identity_unverifiable',
+  'vshud_candidate_preflight_unanswered',
   'vshud_rollback_active_identity_unverifiable',
   'vshud_rollback_census_unavailable',
   'vshud_rollback_daemon_protocol_unverifiable',
@@ -172,8 +177,39 @@ export function managedServerOutcomeLabel(
   const code = result.code ?? ''
   if (code === 'vshud_stop_active_environment') {
     return t(
-      'auto.components.settings.managedServers.outcome.defaultServer',
-      'Not done: this server is the default host for new projects. Choose another one under New projects open on before stopping it.'
+      'auto.components.settings.managedServers.outcome.defaultServerRowMenu',
+      'Not done: this server is the default host for new projects. Change the default from a server’s ⋯ menu before stopping it.'
+    )
+  }
+  // Checked before verdicts: Stop reports a held host as unverifiable.
+  if (code === 'vshud_activation_recovery_required') {
+    return t(
+      'auto.components.settings.managedServers.outcome.recoveryRequired',
+      'Not done: an interrupted update or stop holds this host. Use Recover or Cancel stop if Vshu offers it, then try again.'
+    )
+  }
+  if (code === 'vshud_snapshot_space_insufficient') {
+    return t(
+      'auto.components.settings.managedServers.outcome.snapshotSpace',
+      'Not done: this host has no room for the copy Vshu takes before updating. Free space on the host, then try again.'
+    )
+  }
+  if (code === 'vshud_activation_policy_refused') {
+    return t(
+      'auto.components.settings.managedServers.outcome.policyRefused',
+      'Not done: Vshu won’t activate this build on this host. Check the host and update again, or update Vshu first if a newer Vshu last ran it.'
+    )
+  }
+  if (code === VSHUD_HOST_NEWER_DEFERRAL_CODE) {
+    return t(
+      'auto.components.settings.managedServers.outcome.hostNewer',
+      'Not done: a newer Vshu last ran this host’s server. Update Vshu, then try again.'
+    )
+  }
+  if (code === 'vshud_candidate_preflight_failed') {
+    return t(
+      'auto.components.settings.managedServers.outcome.preflightFailed',
+      'Not done: the new Vshu server failed its startup check on this host, so Vshu left the host as it was.'
     )
   }
   if (result.verdict === 'live' || LIVE_TERMINAL_CODES.has(code)) {
@@ -198,6 +234,18 @@ export function managedServerOutcomeLabel(
     return t(
       'auto.components.settings.managedServers.outcome.migration',
       'Not done: a move onto this server is unfinished. Resume it first.'
+    )
+  }
+  if (code === 'vshud_outgoing_stop_incomplete') {
+    return t(
+      'auto.components.settings.managedServers.outcome.stopIncomplete',
+      'Not done: Vshu couldn’t confirm the current server exited, so it did not start the update. Check vshud.log in the server’s install folder under ~/.vshu-remote on the host before trying again.'
+    )
+  }
+  if (code === 'vshud_rollback_stop_incomplete') {
+    return t(
+      'auto.components.settings.managedServers.outcome.rollbackStopIncomplete',
+      'Not done: Vshu couldn’t confirm the current server exited, so it did not roll back. Check vshud.log in the server’s install folder under ~/.vshu-remote on the host before trying again.'
     )
   }
   if (result.outcome === 'deferred' || result.outcome === 'pending') {

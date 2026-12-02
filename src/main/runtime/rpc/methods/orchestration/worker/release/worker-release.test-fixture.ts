@@ -80,7 +80,10 @@ export function createWorkerReleaseFixture() {
     status: 'running',
     exitCode: null
   })
-  vi.spyOn(runtime, 'getTerminalOrchestrationCliCommand').mockReturnValue('vshu')
+  vi.spyOn(runtime, 'getTerminalOrchestrationCliTarget').mockReturnValue({
+    cliCommand: 'vshu',
+    runsOnNativeWindows: false
+  })
   vi.spyOn(runtime, 'sendTerminalAgentPrompt').mockResolvedValue({
     handle: 'term_worker',
     accepted: true,

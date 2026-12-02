@@ -1,8 +1,4 @@
 import {
-  VSHU_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY,
-  VSHU_ACCOUNT_SERVER_SIGN_IN_RUNTIME_CAPABILITY
-} from '../../shared/vshu-account-runtime-capabilities'
-import {
   isVshuAccountApprovalPrompt,
   type VshuAccountServerStatus,
   type VshuAccountSignInIntent,
@@ -176,24 +172,9 @@ function toWire(
   return { ...status, provider: intentOf(status.provider) }
 }
 
-let installed: VshuServerSignIn | null = null
-
-/** One account per host process; the runtime advertises the capability only once installed. */
-export function installVshuServerSignIn(server: VshuServerSignIn | null): void {
-  installed?.dispose()
-  installed = server
-}
-
-export function getVshuServerSignIn(): VshuServerSignIn | null {
-  return installed
-}
-
-/** Only a host that installed its account sign-in can be signed in by a client. */
-export function vshuAccountRuntimeCapabilities(): string[] {
-  return installed
-    ? [
-        VSHU_ACCOUNT_SERVER_SIGN_IN_RUNTIME_CAPABILITY,
-        VSHU_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY
-      ]
-    : []
-}
+export {
+  getVshuServerSignIn,
+  installVshuServerSignIn,
+  vshuAccountRuntimeCapabilities,
+  resolveVshuServerSignIn
+} from './vshu-server-sign-in-slot'

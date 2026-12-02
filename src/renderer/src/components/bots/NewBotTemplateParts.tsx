@@ -125,7 +125,7 @@ export function NewBotTemplateParts({
     }
     const note = t(
       'bots.new.parts.olderHost',
-      '{{host}} needs an Vshu update to add skills and schedules',
+      '{{host}} needs a Vshu update to add skills and schedules',
       { host: hostLabel }
     )
     return (

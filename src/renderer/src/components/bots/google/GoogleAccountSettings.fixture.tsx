@@ -91,7 +91,11 @@ export const needsFixing = defineFixture({
     stubGoogle({
       ...host,
       accounts: [
-        { ...work, status: 'reconnect' },
+        {
+          ...work,
+          status: 'reconnect',
+          googleError: 'reauth related error (invalid_rapt) (invalid_grant, invalid_rapt)'
+        },
         {
           ...personal,
           services: [
@@ -105,7 +109,7 @@ export const needsFixing = defineFixture({
   render: () => <Settings />
 })
 
-// A server on an Vshu too old to keep a default: no add, no Set as default.
+// A server on a Vshu too old to keep a default: no add, no Set as default.
 export const oldHost = defineFixture({
   width: 720,
   setup: () => stubGoogle({ ...host, accounts: [work], defaultAccount: undefined }),

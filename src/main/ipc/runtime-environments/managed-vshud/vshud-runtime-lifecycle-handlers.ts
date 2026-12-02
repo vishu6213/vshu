@@ -1,12 +1,16 @@
 import { ipcMain } from 'electron'
+import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import type { VshudManagedRuntimeStatus } from '../../../../shared/remote-runtime/vshud-lifecycle/vshud-managed-runtime'
 import { createManagedVshudEnvironment } from '../../../managed-server/lifecycle/vshud-runtime-deployment'
 import { getManagedVshudRuntimeStatus } from '../../../managed-server/lifecycle/vshud-runtime-status'
 
-export function registerVshudRuntimeLifecycleHandlers(options: {
-  getUserDataPath: () => string
-}): void {
-  ipcMain.handle(
+export function registerVshudRuntimeLifecycleHandlers(
+  options: {
+    getUserDataPath: () => string
+  },
+  ipc: IpcHandleRegistrar = ipcMain
+): void {
+  ipc.handle(
     'runtimeEnvironments:deployVshud',
     async (_event, args: { name: string; sshTargetId: string; force?: boolean }) =>
       createManagedVshudEnvironment(options.getUserDataPath(), {
@@ -15,7 +19,7 @@ export function registerVshudRuntimeLifecycleHandlers(options: {
         force: args?.force === true
       })
   )
-  ipcMain.handle(
+  ipc.handle(
     'runtimeEnvironments:getVshudStatus',
     (_event, args: { selector: string }): Promise<VshudManagedRuntimeStatus> =>
       getManagedVshudRuntimeStatus(

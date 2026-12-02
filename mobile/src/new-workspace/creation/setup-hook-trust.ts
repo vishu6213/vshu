@@ -32,10 +32,11 @@ export function isVshuHookTrusted(
   repos: readonly { id: string }[] | null,
   repoId: string,
   kind: VshuHookTrustKind,
-  contentHash: string
+  contentHash: string,
+  options: { sharedFolderArchive?: boolean } = {}
 ): boolean {
   return (
-    (repos !== null && isVshuHookRepoTrusted(trust, repos, repoId)) ||
+    (repos !== null && isVshuHookRepoTrusted(trust, repos, repoId, options)) ||
     isVshuHookContentApproved(trust, repoId, kind, contentHash)
   )
 }

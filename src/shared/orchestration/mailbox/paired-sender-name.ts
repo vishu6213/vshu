@@ -1,4 +1,5 @@
 import { agentMessageSenderName } from '../../agent-session/journal/agent-session-message-source'
+import { pairedLabelParts, selfNamedSenderName } from './sender-address-name'
 
 /** Who sent mail from a computer paired with this one, either side of the pairing. `computer` is
  *  this computer's name for a server it pulls from, or a client's Vshu's name for itself; '' when
@@ -26,15 +27,17 @@ export function savedPairedSender(record: {
   return null
 }
 
-/** That computer's bot by name on it, or an agent there. Never "your owner's": a paired computer
+/** That computer's bot by name on it, else the name its sender gave itself (`from`, the mail's
+ *  address: "qa-gate on Build Box"), else an agent there. Never "your owner's": a paired computer
  *  may be someone else's. */
-export function pairedSenderName(sender: PairedSender): string {
+export function pairedSenderName(sender: PairedSender, from: string): string {
   const computer = sender.computer || 'another computer'
-  return sender.botName ? `${sender.botName} on ${computer}` : `an agent on ${computer}`
+  const name = sender.botName || selfNamedSenderName(pairedLabelParts(from).own)
+  return name ? `${name} on ${computer}` : `an agent on ${computer}`
 }
 
 /** The computer a paired Vshu's mail label names. Every Vshu labels its mail `<address> on <computer>`,
- *  and an address has no spaces, so an Vshu from before it sent a sender still says where it is from. */
+ *  and an address has no spaces, so a Vshu from before it sent a sender still says where it is from. */
 export function pairedLabelComputer(label: string): string | null {
   const at = label.indexOf(' on ')
   if (at <= 0 || label.slice(0, at).includes(' ')) {

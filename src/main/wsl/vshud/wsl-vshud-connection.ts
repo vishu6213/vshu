@@ -13,7 +13,6 @@ import type { WslHostUpdateIntent } from '../../../shared/remote-runtime/wsl-hos
 import { errorMessage } from '../../../shared/errors/error-message'
 import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing'
 import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
-import type { VshudHostTransport } from '../../managed-server/install/vshud-host-transport'
 import type { StartedPortForward } from '../../ssh/port-forwarding/ssh-port-forward-provider'
 import {
   wslConnectFailedStatus,
@@ -23,7 +22,6 @@ import {
 import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
 import { defaultWslVshudEnvironmentId, deployAndLaunchWslVshud } from './wsl-vshud-deploy'
 import type { WslVshudDeployOptions, WslVshudLaunch } from './wsl-vshud-launch-contract'
-import type { WslVshudHostTarget } from './wsl-vshud-host-target'
 import { createWslVshudHostTransport } from './wsl-vshud-host-transport'
 import { resolveWslVshudPairing } from './wsl-vshud-pairing-identity'
 import { trackWslVshudHostEnvironment } from './wsl-vshud-host-environments'
@@ -193,7 +191,8 @@ export class WslVshudConnectionManager {
     const environmentId = options.environmentId ?? defaultWslVshudEnvironmentId(distro)
     const label = options.label ?? distro
     const target = { kind: 'wsl', id: environmentId, distro, label } as const
-    const transport = (this.dependencies.createTransport ?? defaultTransport)(target)
+    const transport =
+      this.dependencies.createTransport?.(target) ?? createWslVshudHostTransport({ target })
     const spawns = wslConnectDeploySpawns(distro, transport, this.dependencies, options)
     // Relaunch stopped vshud on each connect so distro restarts recover.
     const launch = await (this.dependencies.deployAndLaunch ?? deployAndLaunchWslVshud)(distro, {
@@ -296,6 +295,8 @@ export class WslVshudConnectionManager {
           remotePort: launch.port,
           fullVersion: launch.fullVersion,
           pid: launch.pid,
+          linuxUser: launch.linuxUser,
+          defaultLinuxUser: launch.defaultLinuxUser,
           pairingOffer,
           deferredUpdate: launch.deferredUpdate ?? null,
           close: () => this.closeEntry(key, entry)
@@ -342,8 +343,4 @@ export class WslVshudConnectionManager {
       await this.close(key)
     }
   }
-}
-
-function defaultTransport(target: WslVshudHostTarget): VshudHostTransport {
-  return createWslVshudHostTransport({ target })
 }

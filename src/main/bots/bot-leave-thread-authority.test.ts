@@ -91,7 +91,7 @@ const cases: [string, ReturnType<typeof running>, ReturnType<typeof leaveThreadR
     'leave_refused_mixed'
   ],
   [
-    'an Vshu bot writing for someone',
+    'a Vshu bot writing for someone',
     running(fromThread(person('member', { via: { userId: 'U0TWO' } }))),
     'leave_refused_mixed'
   ],

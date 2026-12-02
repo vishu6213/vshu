@@ -5,15 +5,19 @@ import {
   VSHUD_VERSION,
   vshudArtifactFilenames
 } from '../../../../src/shared/remote-runtime/vshud-distribution/vshud-artifacts.ts'
+import { vshudStandaloneArtifactFilenames } from '../../../../src/shared/remote-runtime/vshud-distribution/vshud-standalone-artifacts.ts'
 import { readVshudMobileWebAssetFilenames } from './vshud-mobile-web-bundle.mjs'
 
 /** The runtime enters through `.runtime-node`'s executableSha256 string, never its bytes (design D2). */
-export function computeVshudFullVersion(artifactDir, { target, agentBrowserFilename }) {
+export function computeVshudFullVersion(
+  artifactDir,
+  { target, agentBrowserFilename, standalone = false }
+) {
   const hash = createHash('sha256')
-  for (const filename of vshudArtifactFilenames(
-    target,
-    readVshudMobileWebAssetFilenames(artifactDir)
-  )) {
+  const filenames = standalone
+    ? vshudStandaloneArtifactFilenames(target, readVshudMobileWebAssetFilenames(artifactDir))
+    : vshudArtifactFilenames(target, readVshudMobileWebAssetFilenames(artifactDir))
+  for (const filename of filenames) {
     const artifactPath = join(artifactDir, filename)
     if (!existsSync(artifactPath)) {
       throw new Error(

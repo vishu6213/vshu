@@ -19,7 +19,7 @@ import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 
 export function MobileSettingsPane(): React.JSX.Element {
   const t = useTranslate()
-  const showMobileButton = useAppStore((s) => s.settings?.showMobileButton !== false)
+  const showMobileButton = useAppStore((s) => s.settings?.showMobileButton === true)
   const updateSettings = useAppStore((s) => s.updateSettings)
   const [showDownloadQr, setShowDownloadQr] = useState(false)
   const [iosQr, setIosQr] = useState<string | null>(null)

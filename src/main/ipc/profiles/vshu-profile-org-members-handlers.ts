@@ -1,4 +1,5 @@
 import { ipcMain } from 'electron'
+import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import type {
   VshuOrgRole,
   VshuProfileOrgInviteRevokeArgs,
@@ -77,8 +78,8 @@ function orgMemberRemoveArgsFromUnknown(args: unknown): VshuProfileOrgMemberRemo
   return { orgId, userId: orgUserIdFromUnknown(record.userId) }
 }
 
-export function registerVshuProfileOrgMemberHandlers(): void {
-  ipcMain.handle(
+export function registerVshuProfileOrgMemberHandlers(ipc: IpcHandleRegistrar = ipcMain): void {
+  ipc.handle(
     'vshuProfiles:orgMembersList',
     async (
       _event,
@@ -87,7 +88,7 @@ export function registerVshuProfileOrgMemberHandlers(): void {
       listVshuProfileOrgMembers(getProfileUserDataPath(), orgMembersScopedArgs(rawArgs).orgId)
   )
 
-  ipcMain.handle(
+  ipc.handle(
     'vshuProfiles:orgMemberInvite',
     async (
       _event,
@@ -96,7 +97,7 @@ export function registerVshuProfileOrgMemberHandlers(): void {
       inviteVshuProfileOrgMember(getProfileUserDataPath(), orgMemberInviteArgsFromUnknown(rawArgs))
   )
 
-  ipcMain.handle(
+  ipc.handle(
     'vshuProfiles:orgInviteRevoke',
     async (
       _event,
@@ -105,7 +106,7 @@ export function registerVshuProfileOrgMemberHandlers(): void {
       revokeVshuProfileOrgInvite(getProfileUserDataPath(), orgInviteRevokeArgsFromUnknown(rawArgs))
   )
 
-  ipcMain.handle(
+  ipc.handle(
     'vshuProfiles:orgMemberChangeRole',
     async (
       _event,
@@ -117,7 +118,7 @@ export function registerVshuProfileOrgMemberHandlers(): void {
       )
   )
 
-  ipcMain.handle(
+  ipc.handle(
     'vshuProfiles:orgMemberRemove',
     async (
       _event,

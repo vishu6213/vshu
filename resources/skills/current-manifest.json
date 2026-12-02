@@ -4,176 +4,176 @@
     {
       "name": "jira-tickets",
       "sourcePath": "skills/jira-tickets",
-      "packageDigest": "d54644e18313c38d0283dbec3f050f548f9704d789c529b9201b8fbda0338acb",
+      "packageDigest": "50e872da20c6afc39252d53164e4672b8db469f7bceaf66b8945f0fec13a95b9",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 2639,
+          "size": 3296,
           "executable": false,
           "classification": "text",
-          "exactSha256": "3c2b30c33b1751f00bac2b24a44e3015b9d63f3de3ca3163882d3fbb0eaaa231",
-          "textNormalizedSha256": "3c2b30c33b1751f00bac2b24a44e3015b9d63f3de3ca3163882d3fbb0eaaa231",
-          "identitySha256": "3c2b30c33b1751f00bac2b24a44e3015b9d63f3de3ca3163882d3fbb0eaaa231"
+          "exactSha256": "bcadc8b8f001edcfdc2ca72c5e5624c0e2d4f020a27a2a7a67f3729400e31500",
+          "textNormalizedSha256": "bcadc8b8f001edcfdc2ca72c5e5624c0e2d4f020a27a2a7a67f3729400e31500",
+          "identitySha256": "bcadc8b8f001edcfdc2ca72c5e5624c0e2d4f020a27a2a7a67f3729400e31500"
         }
       ]
     },
     {
       "name": "linear-tickets",
       "sourcePath": "skills/linear-tickets",
-      "packageDigest": "125c0af47bb66b6059e661c20b2efbe275d0d3afc55da1e14c6ea34f3ce50c50",
+      "packageDigest": "c2e19f85b18f22e4866ad371a32ba051d6bc7d114d6feda69ea50cd3afad4c36",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 2741,
+          "size": 3398,
           "executable": false,
           "classification": "text",
-          "exactSha256": "7186e09eaebb8740220bb228607fe1f421150b821185672572efdbd14025f6c2",
-          "textNormalizedSha256": "7186e09eaebb8740220bb228607fe1f421150b821185672572efdbd14025f6c2",
-          "identitySha256": "7186e09eaebb8740220bb228607fe1f421150b821185672572efdbd14025f6c2"
+          "exactSha256": "1a1a878b38b23c43a3f47fa9320edbd3625e3d3f6d6745e2c12aaf4a64aa2411",
+          "textNormalizedSha256": "1a1a878b38b23c43a3f47fa9320edbd3625e3d3f6d6745e2c12aaf4a64aa2411",
+          "identitySha256": "1a1a878b38b23c43a3f47fa9320edbd3625e3d3f6d6745e2c12aaf4a64aa2411"
         }
       ]
     },
     {
       "name": "orchestration",
       "sourcePath": "skills/orchestration",
-      "packageDigest": "171fd3af536a34519b813ff5ec793a8b16ab25067eeccbf0ec6b509c606cc9cf",
+      "packageDigest": "6a8e97652be5db11d536a5f6eae91a4db6714c89d6a838aa45c59143b40e3f02",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 3926,
+          "size": 4349,
           "executable": false,
           "classification": "text",
-          "exactSha256": "5ca82606ed20e66a21ff440cbd883467f218b5bd336c5eafbc3e3c20012e84b5",
-          "textNormalizedSha256": "5ca82606ed20e66a21ff440cbd883467f218b5bd336c5eafbc3e3c20012e84b5",
-          "identitySha256": "5ca82606ed20e66a21ff440cbd883467f218b5bd336c5eafbc3e3c20012e84b5"
+          "exactSha256": "093455f27a0986467528a61464a038107717f90a1ca9297d4bf159c4280f5509",
+          "textNormalizedSha256": "093455f27a0986467528a61464a038107717f90a1ca9297d4bf159c4280f5509",
+          "identitySha256": "093455f27a0986467528a61464a038107717f90a1ca9297d4bf159c4280f5509"
         }
       ]
     },
     {
       "name": "vshu-cli",
       "sourcePath": "skills/vshu-cli",
-      "packageDigest": "7654f7f3381c59dde957d825a43d70df62feebbfd6d90b9b15841521126b7ba9",
+      "packageDigest": "b77e1712c27e72afa2a0b282652284d708bbd9fa32f1571d3744e208e4aec082",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 3139,
+          "size": 3796,
           "executable": false,
           "classification": "text",
-          "exactSha256": "4d227c9cdb6b8002f10b833e40becf09a93d77e1c56032b20616bc3ea72393cd",
-          "textNormalizedSha256": "4d227c9cdb6b8002f10b833e40becf09a93d77e1c56032b20616bc3ea72393cd",
-          "identitySha256": "4d227c9cdb6b8002f10b833e40becf09a93d77e1c56032b20616bc3ea72393cd"
+          "exactSha256": "cf6801bb25eb41b24d8679ac632c62128e0c9ff9ab11678e7382033474a7719d",
+          "textNormalizedSha256": "cf6801bb25eb41b24d8679ac632c62128e0c9ff9ab11678e7382033474a7719d",
+          "identitySha256": "cf6801bb25eb41b24d8679ac632c62128e0c9ff9ab11678e7382033474a7719d"
         }
       ]
     },
     {
       "name": "vshu-computer-use",
       "sourcePath": "skills/vshu-computer-use",
-      "packageDigest": "051a7392fbaeea82d4865042aac3726d180428b3b8ed4e7aff673e5bcd37032b",
+      "packageDigest": "de7b14f172ad09dce3a5add45dff84cf667a97d2b32ba8678e8797002775c67d",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 2837,
+          "size": 3494,
           "executable": false,
           "classification": "text",
-          "exactSha256": "edbd04519566ec040ea019be072c61a4f9e4421254d2b85e678c311307710c88",
-          "textNormalizedSha256": "edbd04519566ec040ea019be072c61a4f9e4421254d2b85e678c311307710c88",
-          "identitySha256": "edbd04519566ec040ea019be072c61a4f9e4421254d2b85e678c311307710c88"
+          "exactSha256": "0c41885aaca2c45c697f180092620e3838b12bf1476facf67f930ab7df9f1a93",
+          "textNormalizedSha256": "0c41885aaca2c45c697f180092620e3838b12bf1476facf67f930ab7df9f1a93",
+          "identitySha256": "0c41885aaca2c45c697f180092620e3838b12bf1476facf67f930ab7df9f1a93"
         }
       ]
     },
     {
       "name": "vshu-emulator",
       "sourcePath": "skills/vshu-emulator",
-      "packageDigest": "e21ea881927fb019dca194ce96916f540710ebf8e8e6dcdcc69cd280002453a4",
+      "packageDigest": "977f98fd9c5c01a2a34625ffeef21959c5bee4717c9448cf8ebe2fb2424ee007",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 2847,
+          "size": 3504,
           "executable": false,
           "classification": "text",
-          "exactSha256": "14019b42c7d415770bde6d1ae414e3267102c2b26952723c69b58b0722305fe4",
-          "textNormalizedSha256": "14019b42c7d415770bde6d1ae414e3267102c2b26952723c69b58b0722305fe4",
-          "identitySha256": "14019b42c7d415770bde6d1ae414e3267102c2b26952723c69b58b0722305fe4"
+          "exactSha256": "0729f8b8aea47609699c2e6695f51ad85996c5ef60a04ad9007546d68b53faff",
+          "textNormalizedSha256": "0729f8b8aea47609699c2e6695f51ad85996c5ef60a04ad9007546d68b53faff",
+          "identitySha256": "0729f8b8aea47609699c2e6695f51ad85996c5ef60a04ad9007546d68b53faff"
         }
       ]
     },
     {
       "name": "vshu-emulator-android",
       "sourcePath": "skills/vshu-emulator-android",
-      "packageDigest": "a9d66f5efcd62c364e899d58dc3e6d68f64fb3d5ddceeaa3e55eedc34bd0cb36",
+      "packageDigest": "728aeb957903422d0e7e3117025f2247bdc636e22c57929122bda7e6ec7450d0",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 2744,
+          "size": 3401,
           "executable": false,
           "classification": "text",
-          "exactSha256": "bfe2f6257353d9dacd9e08cac45730c9c0e609440f0c684a8ae265074c9765c7",
-          "textNormalizedSha256": "bfe2f6257353d9dacd9e08cac45730c9c0e609440f0c684a8ae265074c9765c7",
-          "identitySha256": "bfe2f6257353d9dacd9e08cac45730c9c0e609440f0c684a8ae265074c9765c7"
+          "exactSha256": "1a569f389883e923601e9450947c30988733682c86473c0dc7926e4e9755cdc0",
+          "textNormalizedSha256": "1a569f389883e923601e9450947c30988733682c86473c0dc7926e4e9755cdc0",
+          "identitySha256": "1a569f389883e923601e9450947c30988733682c86473c0dc7926e4e9755cdc0"
         }
       ]
     },
     {
       "name": "vshu-jira",
       "sourcePath": "skills/vshu-jira",
-      "packageDigest": "3f645295fbe283ed156deb5ce2c3717884fd497c1f2861873757070d6b93fe93",
+      "packageDigest": "1a5c82631e87d2b31bd1f6ac9ff88a18481f1f04115edfc56b0acb9ea145c6d8",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 2590,
+          "size": 3247,
           "executable": false,
           "classification": "text",
-          "exactSha256": "1a1426579cbd9815acfc975d2e71102ff43e602f6b7899837297a47dbbbe04cd",
-          "textNormalizedSha256": "1a1426579cbd9815acfc975d2e71102ff43e602f6b7899837297a47dbbbe04cd",
-          "identitySha256": "1a1426579cbd9815acfc975d2e71102ff43e602f6b7899837297a47dbbbe04cd"
+          "exactSha256": "b6b33857fdbaec332c2453cc233f4125eda5c74b4ae2505ab09c8ce8afa64423",
+          "textNormalizedSha256": "b6b33857fdbaec332c2453cc233f4125eda5c74b4ae2505ab09c8ce8afa64423",
+          "identitySha256": "b6b33857fdbaec332c2453cc233f4125eda5c74b4ae2505ab09c8ce8afa64423"
         }
       ]
     },
     {
       "name": "vshu-linear",
       "sourcePath": "skills/vshu-linear",
-      "packageDigest": "e415c85defcee4ac8e0e4526d2914c6d90d48ad40b8cdca6b62241adc02a3290",
+      "packageDigest": "37b8bd9a89004e6d78ba048b2af14e32ddce35a3ed0c92bb661aadc1f0d409a1",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 2598,
+          "size": 3255,
           "executable": false,
           "classification": "text",
-          "exactSha256": "d26dd55ec1a4a44bb0492f52960846e4c732aa65664d20fcd515c0a7dfd9da00",
-          "textNormalizedSha256": "d26dd55ec1a4a44bb0492f52960846e4c732aa65664d20fcd515c0a7dfd9da00",
-          "identitySha256": "d26dd55ec1a4a44bb0492f52960846e4c732aa65664d20fcd515c0a7dfd9da00"
+          "exactSha256": "dd938d6fdf4444ea3eb1b05988b8fcc3d6d20e29fcaf4a54c2a97a1da0827eb0",
+          "textNormalizedSha256": "dd938d6fdf4444ea3eb1b05988b8fcc3d6d20e29fcaf4a54c2a97a1da0827eb0",
+          "identitySha256": "dd938d6fdf4444ea3eb1b05988b8fcc3d6d20e29fcaf4a54c2a97a1da0827eb0"
         }
       ]
     },
     {
       "name": "vshu-per-workspace-env",
       "sourcePath": "skills/vshu-per-workspace-env",
-      "packageDigest": "663821eaf787e672385cb02f8fe46722f7efc1e6715e62a9f92e5a450fdd05b8",
+      "packageDigest": "ba2e8aeb3fe174ffee8cf8cc6eb04472cf44029558f7b0b2bb090fb00e5a4ca8",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 2766,
+          "size": 3423,
           "executable": false,
           "classification": "text",
-          "exactSha256": "77bbf58c964d6f881aa8e0405f3e0df3ee482242e2475fd809519315f451d9ec",
-          "textNormalizedSha256": "77bbf58c964d6f881aa8e0405f3e0df3ee482242e2475fd809519315f451d9ec",
-          "identitySha256": "77bbf58c964d6f881aa8e0405f3e0df3ee482242e2475fd809519315f451d9ec"
+          "exactSha256": "3f9cf383a561f0be9720d6bd4eb19cfc2b8eaedd05d6609d14c7e6ea44269ff2",
+          "textNormalizedSha256": "3f9cf383a561f0be9720d6bd4eb19cfc2b8eaedd05d6609d14c7e6ea44269ff2",
+          "identitySha256": "3f9cf383a561f0be9720d6bd4eb19cfc2b8eaedd05d6609d14c7e6ea44269ff2"
         }
       ]
     },
     {
       "name": "vshu-plugin-authoring",
       "sourcePath": "skills/vshu-plugin-authoring",
-      "packageDigest": "5fd7924c27b886fcef65f17eeaabb5c6256b125461bb9880a08af19b922759f9",
+      "packageDigest": "5be4677af0d5eaa52fe62037606d857c1e8376d09878797a4c2d55bd2f722ed4",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 2828,
+          "size": 3485,
           "executable": false,
           "classification": "text",
-          "exactSha256": "9a67ec56e3ac31455f34311cbfa3d84843959b35c35c839782a992851f46f02b",
-          "textNormalizedSha256": "9a67ec56e3ac31455f34311cbfa3d84843959b35c35c839782a992851f46f02b",
-          "identitySha256": "9a67ec56e3ac31455f34311cbfa3d84843959b35c35c839782a992851f46f02b"
+          "exactSha256": "563406dcfff80ba91c9a9fbfd41085580362f2ac1f072a27faad238e171518b8",
+          "textNormalizedSha256": "563406dcfff80ba91c9a9fbfd41085580362f2ac1f072a27faad238e171518b8",
+          "identitySha256": "563406dcfff80ba91c9a9fbfd41085580362f2ac1f072a27faad238e171518b8"
         }
       ]
     }

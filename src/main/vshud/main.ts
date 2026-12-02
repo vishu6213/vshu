@@ -34,12 +34,14 @@ import { runWindowsBreakawayLaunchIfRequested } from './runtime-launch/windows-b
 import { parseArgs } from './serve-startup/vshud-command-arguments'
 import { VSHUD_RECLAIM_STALE_LOCK_FLAG } from '../../shared/remote-runtime/vshud-lifecycle/vshud-stale-lock-reclaim'
 import { installFatalSignalListenerGuard } from '../crash-reporting/fatal-signal-listener-guard'
+import { resolveRustDaemonBinary } from '../daemon/launch/rust-daemon-launch'
+import { VSHUD_STARTUP_FAILURE_PREFIX } from '../../shared/remote-runtime/vshud-lifecycle/vshud-startup-failure'
 
 // A fatal V8 trap must crash, never spin on a JS fault-signal listener.
 installFatalSignalListenerGuard()
 
 function failStartup(error: unknown): void {
-  console.error('vshud: failed to start:', error)
+  console.error(VSHUD_STARTUP_FAILURE_PREFIX, error)
   // Distinguish configuration refusals so supervisors cannot restart-spin on them.
   process.exit(resolveVshudExitCode(error))
 }
@@ -83,11 +85,25 @@ function startVshudProcess(): void {
     assertVshudServerRuntime()
     const flag = process.argv[2]
     if (flag === VSHUD_NATIVE_PREFLIGHT_FLAG && process.argv.length === 3) {
-      void import('./native-runtime/node-pty-precondition').then(({ checkNodePtyPrecondition }) => {
-        const verdict = checkNodePtyPrecondition()
-        const report = formatVshudNativePreflightReport(verdict.status, verdict.reason ?? null)
-        process.stdout.write(`${report}\n`, () => process.exit(0))
-      }, failStartup)
+      void resolveRustDaemonBinary()
+        .then((rustBin) => {
+          if (rustBin) {
+            const report = formatVshudNativePreflightReport('ok', null)
+            process.stdout.write(`${report}\n`, () => process.exit(0))
+            return
+          }
+          return import('./native-runtime/node-pty-precondition').then(
+            ({ checkNodePtyPrecondition }) => {
+              const verdict = checkNodePtyPrecondition()
+              const report = formatVshudNativePreflightReport(
+                verdict.status,
+                verdict.reason ?? null
+              )
+              process.stdout.write(`${report}\n`, () => process.exit(0))
+            }
+          )
+        })
+        .catch(failStartup)
     } else if (
       (flag === VSHUD_STARTUP_PREFLIGHT_FLAG && process.argv.length === 4) ||
       (flag === VSHUD_PROFILE_PREFLIGHT_FLAG &&
@@ -104,11 +120,14 @@ function startVshudProcess(): void {
       // Stdout is the readiness API; send incidental diagnostics to stderr.
       reserveServeStdoutForReadiness()
       void preflightBundledVshudStartup()
-        .then((qualified) => {
+        .then(async (qualified) => {
           onNodePtyLoadFailure(() => void discardBundledVshudStartupQualification())
-          // Probe before deferred node-pty loading can crash this process; a slot qualified on this
-          // unchanged host passed it on its last launch.
-          if (runVshudNativePreflightVerdict({ qualified }) !== 'ok') {
+          // Probe before deferred node-pty loading can crash this process; skip when the Rust
+          // vshu-terminal-host binary is active or a slot qualified on this unchanged host.
+          const rustDaemonActive = (await resolveRustDaemonBinary()) !== null
+          if (
+            runVshudNativePreflightVerdict({ qualified: qualified || rustDaemonActive }) !== 'ok'
+          ) {
             forgetBundledVshudStartupQualification()
           }
           return main()

@@ -7,6 +7,7 @@ import { readRemoteVshudBuildHash } from '../install/vshud-remote-build-hash'
 import {
   launchVshudSlotAndAwaitReadiness,
   VshudActiveReadinessError,
+  VshudLaunchReadinessError,
   probeActiveVshudReadiness
 } from './vshud-active-readiness'
 import {
@@ -25,9 +26,11 @@ import {
   type VshudRemoteExecTarget
 } from '../install/vshud-remote-runtime-control'
 import { vshudActivationTransactionRoot } from './vshud-activation-transaction'
+import { heldDataRootPidFromVshudLog } from '../../../shared/remote-runtime/vshud-lifecycle/vshud-startup-failure'
 import {
   initialVshudActivationAdmissionCommand,
-  parseInitialVshudActivationAdmission
+  parseInitialVshudActivationAdmission,
+  type VshudInitialActivationAdmission
 } from './vshud-initial-activation-admission'
 
 export const VSHUD_SLOT_STOP_WAIT_SECONDS = 20
@@ -102,7 +105,36 @@ export async function ensureVshudSlotServing(
       `vshud ${identity.version} process state is unverifiable.`
     )
   }
-  return launchVshudSlot(options, identity)
+  try {
+    return await launchVshudSlot(options, identity)
+  } catch (error) {
+    throw await withHeldDataRootCode(options, identity, error)
+  }
+}
+
+/** vshud refused the data root to a live owner that still holds it, so retrying cannot succeed. Usually one this app didn't start; an orphan of ours is stopped the same way. */
+async function withHeldDataRootCode(
+  options: VshudSlotOptions,
+  identity: VshudSlotIdentity,
+  error: unknown
+): Promise<unknown> {
+  if (!(error instanceof VshudLaunchReadinessError)) {
+    return error
+  }
+  const pid = heldDataRootPidFromVshudLog(error.message)
+  if (!pid) {
+    return error
+  }
+  try {
+    // vshud.log is append-only, so the refusal may predate this launch; the owner it named must still be live.
+    const admission = await dataRootOwnerAdmission(options, identity.remoteDir)
+    if (admission.decision !== 'defer' || admission.livePid !== pid) {
+      return error
+    }
+    return new VshudLaunchReadinessError(error.verdict, error.message, admission.code)
+  } catch {
+    return error
+  }
 }
 
 /** `justLaunched` only for a slot this run started; otherwise the readiness PID must agree. */
@@ -161,18 +193,7 @@ export async function quiesceInterruptedVshudSlot(
     }
   }
   if (!exited && stopped === 'no-pid' && remoteDir !== null) {
-    const admission = parseInitialVshudActivationAdmission(
-      await execVshudRemote(
-        options,
-        initialVshudActivationAdmissionCommand(
-          options.host,
-          options.userDataDir,
-          remoteDir,
-          options.nodePath
-        )
-      )
-    )
-    exited = admission.decision === 'proceed'
+    exited = (await dataRootOwnerAdmission(options, remoteDir)).decision === 'proceed'
   }
   if (!exited) {
     throw new VshudActiveReadinessError(
@@ -181,6 +202,23 @@ export async function quiesceInterruptedVshudSlot(
     )
   }
   return 'exited'
+}
+
+async function dataRootOwnerAdmission(
+  options: VshudSlotOptions,
+  remoteDir: string
+): Promise<VshudInitialActivationAdmission> {
+  return parseInitialVshudActivationAdmission(
+    await execVshudRemote(
+      options,
+      initialVshudActivationAdmissionCommand(
+        options.host,
+        options.userDataDir,
+        remoteDir,
+        options.nodePath
+      )
+    )
+  )
 }
 
 export async function slotLiveness(

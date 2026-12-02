@@ -103,9 +103,7 @@ export async function dispatchTaskToWorker(params: {
     coordinatorHandle: params.coordinatorHandle,
     workerHandle: targetHandle,
     devMode: process.env.VSHU_USER_DATA_PATH?.includes('vshu-dev'),
-    ...(runtime.getTerminalOrchestrationCliCommand
-      ? { cliCommand: runtime.getTerminalOrchestrationCliCommand(targetHandle) }
-      : {}),
+    ...runtime.getTerminalOrchestrationCliTarget?.(targetHandle),
     ...(baseDrift ? { baseDrift } : {})
   })
 

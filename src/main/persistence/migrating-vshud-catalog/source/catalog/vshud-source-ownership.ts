@@ -30,6 +30,19 @@ export function projectGroupBelongsToVshudSource(
   return host?.kind === 'ssh' && host.targetId === targetId
 }
 
+/** One row's possible source owners (the predicate `vshudSourceFolderWorkspaceIds` applies per target). */
+export function vshudSourceTargetIdsForFolder(
+  state: FolderWorkspaceHostState,
+  workspace: FolderWorkspace,
+  groupConnection: string | null | undefined
+): (string | null)[] {
+  const host = resolveFolderWorkspaceHost(state, workspace.id)
+  return [
+    workspace.connectionId ?? groupConnection ?? null,
+    host.kind === 'ssh' ? host.targetId : null
+  ]
+}
+
 /** Resolve inferred folder ownership before removing repos. */
 export function vshudSourceFolderWorkspaceIds(
   state: FolderWorkspaceHostState,

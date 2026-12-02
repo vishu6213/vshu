@@ -17,7 +17,8 @@ export const OwnToolSchema = z.looseObject({
   name: z.string(),
   detail: z.string(),
   remote: z.boolean(),
-  signIn: SignInStatusSchema.optional()
+  signIn: SignInStatusSchema.optional(),
+  keyMissing: z.literal(true).optional().catch(undefined)
 })
 
 export type PhoneOwnTool = z.output<typeof OwnToolSchema>
@@ -176,7 +177,7 @@ const FAILURES = [
   'desktop-only'
 ] as const
 
-// BotToolSignInAttemptView: an Vshu-owned sign-in the host runs for this phone.
+// BotToolSignInAttemptView: a Vshu-owned sign-in the host runs for this phone.
 export const AttemptSchema = z.union([
   z.looseObject({
     flowId: z.string(),
@@ -233,7 +234,7 @@ export const botToolSignInCancel = bindDeferredRpcOperation(
   })
 )
 
-/** The host's side of an Vshu-owned sign-in, bound to one bot tool or MCP server. */
+/** The host's side of a Vshu-owned sign-in, bound to one bot tool or MCP server. */
 export type PhoneOwnedSignInOps = {
   start: (client: RpcClient) => Promise<PhoneSignInAttempt>
   wait: (client: RpcClient, flowId: string, afterRevision: number) => Promise<PhoneSignInAttempt>

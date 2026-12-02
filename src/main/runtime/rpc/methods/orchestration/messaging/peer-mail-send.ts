@@ -15,8 +15,13 @@ import type { RpcContext } from '../../../core'
 import { parseBotAddress } from '../../../../../../shared/bot-roster'
 import { recordReceiptBeforeNudge } from './mutation-replay-nudge'
 import { peerMailLocalCaller } from './peer-mail-local-caller'
+import { peerMailSendingAskers } from './peer-mail-sending-askers'
 import { sendClientAsk } from './client-ask-send'
 import type { SendParams } from './send-params'
+import {
+  BOT_REQUEST_UNREAD_NOTE_PAIRED,
+  sentRequestAwaitsWord
+} from '../../../../../bots/bot-request-pending-view'
 import type { SendRecipientWarning } from './recipient-routing'
 import { uploadPeerMailFiles } from './peer-mail-files'
 import { PeerMailMessageType } from '../../../../../../shared/rpc-contract/orchestration/orchestration-peer-mail-params'
@@ -65,6 +70,10 @@ export async function sendPeerMail(args: {
   const toBot =
     parseBotAddress(to) !== null || params.chat !== undefined || params.item !== undefined
   const server = await requirePeerMailServer(runtime, params.on, toBot, type)
+  const askers = await peerMailSendingAskers(runtime, args.orchestrationCaller, caller, {
+    ...params,
+    to
+  })
   const conversation = runtime.getOrchestrationDb().openHomePeerMailConversation({
     environmentId: server.environmentId,
     peerFingerprint: peerMailPairing(server),
@@ -72,7 +81,7 @@ export async function sendPeerMail(args: {
     localPaneKey: caller.paneKey
   })
   const id = peerMailMessageId(args.orchestrationMutation)
-  // An Vshu from before files keeps the words and drops the files, so they go only where they're taken.
+  // A Vshu from before files keeps the words and drops the files, so they go only where they're taken.
   const files = server.takesFiles ? params.files : undefined
   const attachments = await uploadPeerMailFiles(runtime, server, { ...params, files })
   const warnings: SendRecipientWarning[] =
@@ -111,7 +120,8 @@ export async function sendPeerMail(args: {
       chat: params.chat,
       item: params.item,
       attachments,
-      sender: peerMailSender(runtime, caller.address)
+      sender: peerMailSender(runtime, caller.address),
+      ...(askers ? { askers } : {})
     })
     warnings.push(...held)
   } catch (error) {
@@ -122,7 +132,12 @@ export async function sendPeerMail(args: {
   }
   return recordReceiptBeforeNudge(
     args.recordMutationReceipt,
-    { message: { id, to }, server: server.name, ...(warnings.length > 0 ? { warnings } : {}) },
+    {
+      message: { id, to },
+      server: server.name,
+      ...(toBot && sentRequestAwaitsWord(type) ? { next: BOT_REQUEST_UNREAD_NOTE_PAIRED } : {}),
+      ...(warnings.length > 0 ? { warnings } : {})
+    },
     () => runtime.ensureOrchestrationPeerMailRelay(server.environmentId),
     { kind: 'federation', environmentId: server.environmentId }
   )

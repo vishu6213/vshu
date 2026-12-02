@@ -28,7 +28,7 @@ seconds and retry the command. Before retrying a command that changes something,
 it already took effect, and reuse any request ID the error names. `VSHU open` can bring Vshu's
 window to the front over the user's work, so never run it to retry a failed command. Run it only
 when the user asks, or when Vshu is really not running: `VSHU status --json` reports
-`result.app.running: false`, or every command, `VSHU status` included, still cannot connect
+`result.app.running: false` and no `result.app.restarting`, or every command, `VSHU status` included, still cannot connect
 after about 30 seconds of retries. If a command fails with `runtime_access_denied`, your
 sandbox blocked the connection: re-run it with escalated permissions, and do not run
 `VSHU open` or restart Vshu. If `skills get` is unknown,

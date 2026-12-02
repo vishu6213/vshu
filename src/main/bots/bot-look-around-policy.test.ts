@@ -8,6 +8,11 @@ const BASH: readonly (readonly [string, string])[] = [
   ['gh pr view 12 --repo o/r', ALLOW],
   ['vshu bot list', ALLOW],
   ['vshu bot item show 3', ALLOW],
+  ['vshu bot chats --bot ranger', ALLOW],
+  ['vshu bot chats open chat:1 --bot ranger --focus', 'changes which tabs are open'],
+  ['vshu bot chats --bot ranger open chat:1 --focus', 'changes which tabs are open'],
+  ['vshu bot chats --json open chat:1', 'changes which tabs are open'],
+  ['vshu bot chats --bot open', ALLOW],
   ['git log -3', ALLOW],
   ["gh pr list --search 'is:open draft'", ALLOW],
   ['gh pr list --author @me --json number,title', ALLOW],
@@ -221,5 +226,16 @@ describe('lookAroundToolDecision', () => {
   it('names a refused tool', () => {
     const answer = lookAroundToolDecision('WebFetch', { url: 'https://example.com' })
     expect(answer.decision === 'deny' && answer.reason).toContain('the WebFetch tool')
+  })
+
+  it('refuses global server selector flags on vshu commands', () => {
+    for (const command of [
+      'vshu bot list --pairing-code vshu://pair?token=secret',
+      'vshu bot suggest --title x --pairing-code=vshu://pair?token=secret',
+      'vshu worktree ps --environment other-server',
+      'vshu bot list --environment=local'
+    ]) {
+      expect(lookAroundToolDecision('Bash', { command }).decision, command).toBe('deny')
+    }
   })
 })

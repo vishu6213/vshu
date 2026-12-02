@@ -11,7 +11,7 @@ export function slackThreadOfRef(messageRef: string | undefined): string | null 
 type Asker = Parameters<typeof askedInThread>[0]
 
 /** Whether a person who can ask the bot wrote it, in the Slack thread `externalId` (`T:C:thread:UBOT`)
- *  names: never another app, nor an Vshu bot writing for someone. */
+ *  names: never another app, nor a Vshu bot writing for someone. */
 export function askedInThread(
   asker: {
     role: string

@@ -3,6 +3,8 @@ import { VSHU_BROWSER_BLANK_URL } from '../../../../shared/browser/browser-blank
 import {
   assertClientOpenableUrl,
   canPlacePairedPage,
+  createBrowserPageOnPairedHost,
+  DEFAULT_BROWSER_PROFILE_ID,
   type BrowserClientPageOpeningHost
 } from './browser-client-page-opening'
 
@@ -35,13 +37,13 @@ export function pairedDesktopTabMismatch(
   params: { worktree?: string; url?: string; page?: string } | undefined
 ): string | null {
   if (!params?.worktree) {
-    return 'An Vshu desktop opens agent tabs only inside a workspace; run tab create from one or pass --worktree.'
+    return 'A Vshu desktop opens agent tabs only inside a workspace; run tab create from one or pass --worktree.'
   }
   if (!isDesktopOpenableUrl(params.url)) {
-    return 'An Vshu desktop opens only http(s) pages for this host.'
+    return 'A Vshu desktop opens only http(s) pages for this host.'
   }
   if (params.page) {
-    return "An Vshu desktop can't open a tab under a page id this host picks."
+    return "A Vshu desktop can't open a tab under a page id this host picks."
   }
   return null
 }
@@ -58,4 +60,21 @@ function isDesktopOpenableUrl(url: string | undefined): boolean {
   } catch {
     return false
   }
+}
+
+/** `serverPage` opens it in this server's own browser, which phones stream, when no desktop takes it. */
+export function openBrowserUrlOnClient(
+  host: BrowserClientPageOpeningHost,
+  params: { url: string; worktree: string },
+  signal?: AbortSignal,
+  serverPage?: () => Promise<{ browserPageId: string }>
+): Promise<{ browserPageId: string }> {
+  assertClientOpenableUrl(params.url)
+  return createBrowserPageOnPairedHost(
+    host,
+    { url: params.url, worktree: params.worktree, activate: true, navigation: 'caller' },
+    DEFAULT_BROWSER_PROFILE_ID,
+    serverPage,
+    signal
+  )
 }

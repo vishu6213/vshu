@@ -26,6 +26,7 @@ import { wakeAlreadyActiveVshud } from './vshud-already-active-wake'
 import { readVshudActivationRecord } from '../activation/vshud-activation-record-store'
 import { resolveVshudRemoteContext, type VshudRemoteContext } from '../install/vshud-remote-context'
 import { deployVshud } from '../install/vshud-remote-deploy'
+import { holdWslForSshUpgrade } from '../../wsl/execution/wsl-ssh-upgrade-hold'
 import {
   adoptRunningVshudVersion,
   type VshudRunningAdoption
@@ -175,6 +176,21 @@ export async function createManagedVshudEnvironment(
 type DeployedVshud = VshudRunningAdoption & { created?: true }
 
 async function deployOwnVshud(
+  context: VshudRemoteContext<SshTarget>,
+  slot: ReturnType<typeof managedVshudSlot>,
+  localVshudDir: string,
+  args: { force?: boolean; signal?: AbortSignal }
+): Promise<DeployedVshud | VshudManagedDeferral> {
+  // Windows can idle out a loopback WSL distro mid-upload; keep it running for this deploy.
+  const hold = await holdWslForSshUpgrade(context, args.signal)
+  try {
+    return await deployHeldVshud(context, slot, localVshudDir, args)
+  } finally {
+    hold?.release()
+  }
+}
+
+async function deployHeldVshud(
   context: VshudRemoteContext<SshTarget>,
   slot: ReturnType<typeof managedVshudSlot>,
   localVshudDir: string,

@@ -10,7 +10,8 @@ import type {
 } from './structured-agent-session-restart-resume-set'
 
 export type StructuredAgentSessionRestartCut = {
-  cause: AgentSessionVshuStopCause
+  /** A reboot reads as the crash it is to this run: nothing recorded an offer before it. */
+  cause: Exclude<AgentSessionVshuStopCause, 'reboot'>
   turnId: string
   /** The turn was asking its person: the prompt's item when known. */
   waitingOnPerson?: true

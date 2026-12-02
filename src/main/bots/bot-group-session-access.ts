@@ -3,9 +3,20 @@ import type { VshuRuntimeService } from '../runtime/vshu-runtime'
 import { InvalidArgumentError } from '../runtime/rpc/core'
 import { runtimeBotGroups } from './bot-group-runtime'
 
+/** True for every non-group session, and for a group member session while it is still a member. */
+export function botGroupSessionMembershipCurrent(
+  runtime: VshuRuntimeService,
+  sessionId: string
+): boolean {
+  return (
+    !isBotGroupMemberSession(sessionId) ||
+    runtimeBotGroups(runtime).store.memberOf(sessionId) !== null
+  )
+}
+
 /** Any caller, a person or an agent, may operate a group member session while it is still a member. */
 export function assertBotGroupSessionAccess(runtime: VshuRuntimeService, sessionId: string): void {
-  if (isBotGroupMemberSession(sessionId) && !runtimeBotGroups(runtime).store.memberOf(sessionId)) {
+  if (!botGroupSessionMembershipCurrent(runtime, sessionId)) {
     throw new Error('This bot is no longer a member of the group.')
   }
 }

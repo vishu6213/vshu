@@ -7,7 +7,8 @@ import {
   BOT_TOOLS_TOKEN_ENV,
   MCP_TOKEN_ENV,
   VSHU_AGENT_SESSION_SPAWN_TOKEN_ENV,
-  VSHU_AGENT_SESSION_TOOL_TOKEN_ENV
+  VSHU_AGENT_SESSION_TOOL_TOKEN_ENV,
+  REMOTE_RUNTIME_SELECTOR_ENV_KEYS
 } from '../../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import {
   ORCHESTRATION_COMPATIBILITY_ATTACHMENT_ENV,
@@ -17,12 +18,7 @@ import {
 } from '../../../../shared/orchestration/orchestration-compatibility-evidence'
 import { AGENT_PANE_HOOK_ENV_KEYS, VSHU_AGENT_SESSION_CALLER_ENV_KEYS } from './spawn-env-keys'
 
-/** Which runtime the `vshu` CLI targets; an inherited one points a child's CLI at another Vshu. */
-export const REMOTE_RUNTIME_SELECTOR_ENV_KEYS = [
-  'VSHU_ENVIRONMENT',
-  'VSHU_PAIRING_CODE',
-  'VSHU_REMOTE_PAIRING'
-] as const
+export { REMOTE_RUNTIME_SELECTOR_ENV_KEYS }
 
 /** Set on an agent-teams leader pane (claude-agent-teams-service.ts). */
 export const AGENT_TEAMS_TEAM_ID_ENV = 'VSHU_AGENT_TEAMS_TEAM_ID'

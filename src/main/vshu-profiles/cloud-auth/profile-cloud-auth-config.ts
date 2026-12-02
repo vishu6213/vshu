@@ -4,6 +4,7 @@ import {
 } from '../../../shared/network/cloud-service-url'
 import { resolvePushGatewayOrigin } from '../../runtime/push/push-gateway-origin'
 import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import { isDeviceManaged } from '../managed-policy/managed-policy-state'
 
 export type VshuCloudAuthConfig = {
   apiBaseUrl: string
@@ -38,20 +39,24 @@ function endpoint(baseUrl: string, path: string): string {
 
 export function getVshuCloudAuthConfig(
   env: NodeJS.ProcessEnv = process.env,
-  packaged: boolean = isPackagedVshuBuild()
+  packaged: boolean = isPackagedVshuBuild(),
+  managed: boolean = isDeviceManaged()
 ): { configured: true; config: VshuCloudAuthConfig } | { configured: false; setupMessage: string } {
+  // Packaged managed builds pin first-party endpoints so local env vars cannot spoof vshu-cloud.
+  const effectiveEnv: NodeJS.ProcessEnv = packaged && managed ? {} : env
   // Plain HTTP token endpoints are development-only.
   const allowLoopbackHttp = !packaged
   const cleanEndpointUrl = (value: string | undefined): string | null =>
     cleanUrl(value, allowLoopbackHttp)
-  const configuredApiBaseUrl = env.VSHU_CLOUD_API_URL?.trim()
+  const configuredApiBaseUrl = effectiveEnv.VSHU_CLOUD_API_URL?.trim()
   // Packaged builds need defaults; first-party endpoints and public client IDs are not secrets.
   const apiBaseUrl = configuredApiBaseUrl
     ? cleanEndpointUrl(configuredApiBaseUrl)
     : packaged
       ? PRODUCTION_API_BASE_URL
       : null
-  const clientId = env.VSHU_CLOUD_CLIENT_ID?.trim() || (packaged ? PRODUCTION_CLIENT_ID : undefined)
+  const clientId =
+    effectiveEnv.VSHU_CLOUD_CLIENT_ID?.trim() || (packaged ? PRODUCTION_CLIENT_ID : undefined)
   if (!apiBaseUrl || !clientId) {
     return {
       configured: false,
@@ -59,41 +64,43 @@ export function getVshuCloudAuthConfig(
     }
   }
 
-  const authBaseUrl = cleanEndpointUrl(env.VSHU_CLOUD_AUTH_URL) ?? apiBaseUrl
+  const authBaseUrl = cleanEndpointUrl(effectiveEnv.VSHU_CLOUD_AUTH_URL) ?? apiBaseUrl
   return {
     configured: true,
     config: {
       apiBaseUrl,
       authorizeEndpoint:
-        cleanEndpointUrl(env.VSHU_CLOUD_AUTHORIZE_URL) ??
+        cleanEndpointUrl(effectiveEnv.VSHU_CLOUD_AUTHORIZE_URL) ??
         endpoint(authBaseUrl, '/v1/desktop/auth/authorize'),
       sessionEndpoint:
-        cleanEndpointUrl(env.VSHU_CLOUD_SESSION_URL) ??
+        cleanEndpointUrl(effectiveEnv.VSHU_CLOUD_SESSION_URL) ??
         endpoint(apiBaseUrl, '/v1/desktop/auth/session'),
       refreshEndpoint:
-        cleanEndpointUrl(env.VSHU_CLOUD_REFRESH_URL) ??
+        cleanEndpointUrl(effectiveEnv.VSHU_CLOUD_REFRESH_URL) ??
         endpoint(apiBaseUrl, '/v1/desktop/auth/refresh'),
       capabilitiesEndpoint:
-        cleanEndpointUrl(env.VSHU_CLOUD_CAPABILITIES_URL) ??
+        cleanEndpointUrl(effectiveEnv.VSHU_CLOUD_CAPABILITIES_URL) ??
         endpoint(apiBaseUrl, '/v1/desktop/auth/capabilities'),
       profileEndpoint:
-        cleanEndpointUrl(env.VSHU_CLOUD_PROFILE_URL) ??
+        cleanEndpointUrl(effectiveEnv.VSHU_CLOUD_PROFILE_URL) ??
         endpoint(apiBaseUrl, '/v1/desktop/auth/profile'),
       orgEndpoint:
-        cleanEndpointUrl(env.VSHU_CLOUD_ORG_URL) ?? endpoint(apiBaseUrl, '/v1/desktop/auth/org'),
+        cleanEndpointUrl(effectiveEnv.VSHU_CLOUD_ORG_URL) ??
+        endpoint(apiBaseUrl, '/v1/desktop/auth/org'),
       logoutEndpoint:
-        cleanEndpointUrl(env.VSHU_CLOUD_LOGOUT_URL) ??
+        cleanEndpointUrl(effectiveEnv.VSHU_CLOUD_LOGOUT_URL) ??
         endpoint(apiBaseUrl, '/v1/desktop/auth/logout'),
       relayTokenEndpoint:
-        cleanEndpointUrl(env.VSHU_CLOUD_RELAY_TOKEN_URL) ??
+        cleanEndpointUrl(effectiveEnv.VSHU_CLOUD_RELAY_TOKEN_URL) ??
         endpoint(apiBaseUrl, '/v1/desktop/auth/relay-token'),
       connectorTokenEndpoint:
-        cleanEndpointUrl(env.VSHU_CLOUD_CONNECTOR_TOKEN_URL) ??
+        cleanEndpointUrl(effectiveEnv.VSHU_CLOUD_CONNECTOR_TOKEN_URL) ??
         endpoint(apiBaseUrl, '/v1/desktop/auth/connector-token'),
       relayDirectorUrl:
-        cleanOrigin(env.VSHU_RELAY_URL, allowLoopbackHttp) ?? PRODUCTION_RELAY_DIRECTOR_URL,
+        cleanOrigin(effectiveEnv.VSHU_RELAY_URL, allowLoopbackHttp) ??
+        PRODUCTION_RELAY_DIRECTOR_URL,
       clientId,
-      scope: env.VSHU_CLOUD_AUTH_SCOPE?.trim() || DEFAULT_SCOPE
+      scope: effectiveEnv.VSHU_CLOUD_AUTH_SCOPE?.trim() || DEFAULT_SCOPE
     }
   }
 }

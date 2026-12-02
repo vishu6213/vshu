@@ -31,6 +31,8 @@ import type {
 } from '../../../shared/vshu-cloud-console'
 
 export type VshuProfileApi = {
+  /** True when main detected an OS managed policy at birth, before async authStatus resolves. */
+  initialManagedDevice?: boolean
   list: () => Promise<VshuProfileListResult>
   authStatus: () => Promise<VshuProfileAuthStatus>
   /** Fires when main changed the stored auth status on its own (e.g. a revoked session). */

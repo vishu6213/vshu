@@ -37,7 +37,7 @@ export function bindTerminalToCallingWorker(
   const workerHandle = evidence.agentSessionId
     ? resolveStructuredWorkerIdentityForSession(evidence.agentSessionId, db)?.handle
     : evidence.terminalHandle
-  // A shell that outlived an Vshu restart keeps its old handle; its pane still names the worker.
+  // A shell that outlived a Vshu restart keeps its old handle; its pane still names the worker.
   const resource =
     (workerHandle ? db.getWorkerTerminalResourceByHandle(workerHandle) : undefined) ??
     (evidence.agentSessionId || !evidence.paneKey
@@ -75,7 +75,7 @@ function workerResourceForPane(
   const candidates = db.db
     .prepare(
       `SELECT * FROM worker_terminal_resources
-        WHERE pane_key = ? OR ${WORKER_TERMINAL_PANE_KEY_MATCH_SUFFIX_SQL} = ?
+        WHERE pane_key = ? OR (pane_key IS NOT NULL AND ${WORKER_TERMINAL_PANE_KEY_MATCH_SUFFIX_SQL} = ?)
         ORDER BY updated_at DESC`
     )
     .all(paneKey, paneKeyMatchSuffix(paneKey)) as WorkerTerminalResourceRow[]

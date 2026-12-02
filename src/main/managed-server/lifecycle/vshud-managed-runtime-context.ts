@@ -54,12 +54,19 @@ export function requireManagedVshudTargetStore() {
   return targetStore
 }
 
+export const WSL_HOST_SERVER_ACTION_MESSAGE =
+  'Vshu runs this server in a WSL distro for you. To stop it, remove the WSL host in Vshu; to remove the host without contacting its distro, run `vshu environment forget --environment <name> --yes`.'
+
 export async function requireManagedVshudEnvironment(
   userDataPath: string,
   selector: string
 ): Promise<{ environment: KnownRuntimeEnvironment; deployment: VshudSshDeploymentLink }> {
   const environment = await resolveEnvironment(userDataPath, selector)
   const deployment = getVshudSshDeployment(environment)
+  // #49180: a WSL host's server is stopped by removing the host, not by these SSH actions.
+  if (environment.vshudDeployment?.kind === 'wsl') {
+    throw new Error(WSL_HOST_SERVER_ACTION_MESSAGE)
+  }
   if (!deployment || environment.connectionDependency !== 'ssh-tunnel') {
     throw new Error('This server is not managed through an vshud SSH deployment.')
   }

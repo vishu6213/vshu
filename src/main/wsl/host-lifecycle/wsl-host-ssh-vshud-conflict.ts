@@ -11,8 +11,16 @@ import type { VshudHostTransport } from '../../managed-server/install/vshud-host
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import { wslHostAddRefusal } from './wsl-host-add-admission'
 
-// Prints only the public half; the private key never leaves the distro.
-const READ_PUBLIC_KEY = `sed -n 's/.*"publicKeyB64"[[:space:]]*:[[:space:]]*"\\([A-Za-z0-9+/=]*\\)".*/\\1/p' "$HOME/.vshu/${E2EE_KEYPAIR_FILENAME}" 2>/dev/null | head -n 1`
+/** Keeps only the `publicKeyB64` value of an vshud key file on stdin; pipe into `head -n 1`. */
+export const VSHUD_PUBLIC_KEY_SED = `sed -n 's/.*"publicKeyB64"[[:space:]]*:[[:space:]]*"\\([A-Za-z0-9+/=]*\\)".*/\\1/p'`
+
+/** `home`'s vshud public key; the private key never leaves the distro. */
+export function vshudPublicKeyCommand(home: string): string {
+  // The redirect feeds sed, never head: head would print the file's raw first line.
+  return `${VSHUD_PUBLIC_KEY_SED} < "${home}/.vshu/${E2EE_KEYPAIR_FILENAME}" 2>/dev/null | head -n 1`
+}
+
+const READ_PUBLIC_KEY = vshudPublicKeyCommand('$HOME')
 
 export async function readWslDistroVshudPublicKey(
   transport: VshudHostTransport,

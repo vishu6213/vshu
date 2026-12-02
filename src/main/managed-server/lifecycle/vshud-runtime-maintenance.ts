@@ -6,6 +6,7 @@ import type {
 } from '../../../shared/remote-runtime/vshud-lifecycle/vshud-managed-runtime'
 
 import { materializeVshudArtifact } from '../../vshud/artifact-slots/vshud-artifact-materializer'
+import { holdWslForSshUpgrade } from '../../wsl/execution/wsl-ssh-upgrade-hold'
 import { wakeAlreadyActiveVshud } from './vshud-already-active-wake'
 import {
   clearManagedVshudUpdateDeferral,
@@ -87,71 +88,78 @@ export async function runManagedVshudUpdate(
     admitRecord?: VshudDeployOptions['admitRecord']
   }
 ): Promise<VshudManagedDeployResult> {
-  const { countFirst, ...recount } = updateTerminalCounts((options) =>
-    collectManagedTerminalCensus(
-      userDataPath,
-      environment,
-      context.activationRecord,
-      undefined,
-      options
+  const { signal } = args
+  // Windows can idle out a loopback WSL distro mid-upload; keep it running for this update.
+  const hold = await holdWslForSshUpgrade(context, signal)
+  try {
+    signal?.throwIfAborted()
+    const { countFirst, ...recount } = updateTerminalCounts((options) =>
+      collectManagedTerminalCensus(
+        userDataPath,
+        environment,
+        context.activationRecord,
+        undefined,
+        options
+      )
     )
-  )
-  const census = await countFirst()
-  const localVshudDir =
-    args.localVshudDir ??
-    (await materializeVshudArtifact(context.serverTarget, { signal: args.signal }))
-  const slot = managedVshudSlot(context, deployment.remotePort, args.signal)
-  const result = await deployVshud({
-    ...slot,
-    localVshudDir,
-    target: context.serverTarget,
-    census,
-    ...recount,
-    censusRecord: context.activationRecord,
-    force: args.force,
-    appVersion: getAppEnvironment().getVersion(),
-    ...(args.admitRecord ? { admitRecord: args.admitRecord } : {})
-  })
-  if (result.outcome === 'installed-not-activated') {
-    const deferral = {
-      outcome: 'deferred' as const,
-      candidateVersion: result.fullVersion,
-      code: result.code,
-      reason: result.reason,
-      // Force may override policy deferrals, including a newer host build.
-      forceable:
-        isForceableVshudDeferral(result) || result.code === VSHUD_ACTIVATION_POLICY_REFUSED_CODE
+    const census = await countFirst()
+    const localVshudDir =
+      args.localVshudDir ?? (await materializeVshudArtifact(context.serverTarget, { signal }))
+    const slot = managedVshudSlot(context, deployment.remotePort, signal)
+    const result = await deployVshud({
+      ...slot,
+      localVshudDir,
+      target: context.serverTarget,
+      census,
+      ...recount,
+      censusRecord: context.activationRecord,
+      force: args.force,
+      appVersion: getAppEnvironment().getVersion(),
+      ...(args.admitRecord ? { admitRecord: args.admitRecord } : {})
+    })
+    if (result.outcome === 'installed-not-activated') {
+      const deferral = {
+        outcome: 'deferred' as const,
+        candidateVersion: result.fullVersion,
+        code: result.code,
+        reason: result.reason,
+        // Force may override policy deferrals, including a newer host build.
+        forceable:
+          isForceableVshudDeferral(result) || result.code === VSHUD_ACTIVATION_POLICY_REFUSED_CODE
+      }
+      // Policy refusal is final for this host, not a transient update to retry.
+      if (result.code !== VSHUD_ACTIVATION_POLICY_REFUSED_CODE) {
+        recordManagedVshudUpdateDeferral(environment.id, deferral, context.activationRecord)
+      }
+      await pruneSupersededVshudCandidates(slot, context.serverTarget, result.fullVersion)
+      return deferral
     }
-    // Policy refusal is final for this host, not a transient update to retry.
-    if (result.code !== VSHUD_ACTIVATION_POLICY_REFUSED_CODE) {
-      recordManagedVshudUpdateDeferral(environment.id, deferral, context.activationRecord)
+    clearManagedVshudUpdateDeferral(environment.id)
+    const alreadyActive = result.outcome === 'already-active'
+    const managed = { environmentId: environment.id, hostLabel: context.target.label }
+    const started = alreadyActive && (await wakeAlreadyActiveVshud(slot, managed))
+    const readiness = await probeManagedVshudReadiness(
+      context,
+      localVshudDir,
+      result.fullVersion,
+      signal
+    )
+    await pruneManagedVshudVersions({
+      slot,
+      serverTarget: context.serverTarget,
+      activeVersion: result.fullVersion,
+      readiness
+    })
+    const updated = await refreshMaintainedVshudPairing(userDataPath, environment.id, readiness)
+    if (started || result.outcome !== 'already-active') {
+      await followLaunchedServerPort(userDataPath, environment.id)
     }
-    await pruneSupersededVshudCandidates(slot, context.serverTarget, result.fullVersion)
-    return deferral
-  }
-  clearManagedVshudUpdateDeferral(environment.id)
-  const alreadyActive = result.outcome === 'already-active'
-  const managed = { environmentId: environment.id, hostLabel: context.target.label }
-  const started = alreadyActive && (await wakeAlreadyActiveVshud(slot, managed))
-  const readiness = await probeManagedVshudReadiness(
-    context,
-    localVshudDir,
-    result.fullVersion,
-    args.signal
-  )
-  await pruneManagedVshudVersions({
-    slot,
-    serverTarget: context.serverTarget,
-    activeVersion: result.fullVersion,
-    readiness
-  })
-  const updated = await refreshMaintainedVshudPairing(userDataPath, environment.id, readiness)
-  if (started || result.outcome !== 'already-active') {
-    await followLaunchedServerPort(userDataPath, environment.id)
-  }
-  return {
-    outcome: result.outcome === 'already-active' ? 'already-current' : 'updated',
-    environment: redactRuntimeEnvironment(updated),
-    activeVersion: result.fullVersion
+    return {
+      outcome: result.outcome === 'already-active' ? 'already-current' : 'updated',
+      environment: redactRuntimeEnvironment(updated),
+      activeVersion: result.fullVersion
+    }
+  } finally {
+    hold?.release()
   }
 }
