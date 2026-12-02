@@ -94,6 +94,12 @@ module.exports = {
     },
     { from: 'node_modules/agent-browser/skills/agent-browser', to: 'skills/agent-browser' },
     { from: 'node_modules/agent-browser/skill-data', to: 'skill-data' },
+    // Why: electron-builder's pnpm walk drops @parcel/watcher's platform optional dependency, so the
+    // unpacked watcher process (out/main/parcel-watcher-process-entry.js) finds no binary.
+    {
+      from: 'node_modules/@parcel/watcher-win32-x64',
+      to: 'app.asar.unpacked/node_modules/@parcel/watcher-win32-x64'
+    },
     { from: 'native/computer-use-windows/runtime.ps1', to: 'computer-use-windows/runtime.ps1' },
     { from: 'resources/native-chat-visuals', to: 'native-chat-visuals' },
     { from: 'resources/onboarding/feature-wall', to: 'onboarding/feature-wall' },
