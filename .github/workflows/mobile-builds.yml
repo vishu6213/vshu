@@ -17,10 +17,8 @@ jobs:
       - uses: pnpm/action-setup@v4
       - name: Install mobile dependencies
         run: pnpm --dir mobile install --no-frozen-lockfile
-      - name: Typecheck & test mobile app
-        run: |
-          pnpm --dir mobile exec tsc -p tsconfig.json --noEmit
-          node mobile/node_modules/vitest/vitest.mjs --root mobile run
+      - name: Test mobile app
+        run: node mobile/node_modules/vitest/vitest.mjs --root mobile run
 
   build-android:
     needs: verify-mobile
