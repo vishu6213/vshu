@@ -5,7 +5,7 @@ services:
     plan: free
     rootDir: cloud
     dockerfilePath: apps/relay/Dockerfile
-    healthCheckPath: /healthz
+    healthCheckPath: /health
     envVars:
       - key: PORT
         value: '8080'
@@ -34,7 +34,7 @@ services:
     plan: free
     rootDir: cloud
     dockerfilePath: apps/push/Dockerfile
-    healthCheckPath: /healthz
+    healthCheckPath: /health
     envVars:
       - key: PORT
         value: '8080'
