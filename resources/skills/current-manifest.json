@@ -36,48 +36,48 @@
     {
       "name": "orchestration",
       "sourcePath": "skills/orchestration",
-      "packageDigest": "6a8e97652be5db11d536a5f6eae91a4db6714c89d6a838aa45c59143b40e3f02",
+      "packageDigest": "c354f43a5858d9f4a25c4aa50ec9b9a7cb8401ebb472f7683a0725b6d96ad249",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 4349,
+          "size": 4348,
           "executable": false,
           "classification": "text",
-          "exactSha256": "093455f27a0986467528a61464a038107717f90a1ca9297d4bf159c4280f5509",
-          "textNormalizedSha256": "093455f27a0986467528a61464a038107717f90a1ca9297d4bf159c4280f5509",
-          "identitySha256": "093455f27a0986467528a61464a038107717f90a1ca9297d4bf159c4280f5509"
+          "exactSha256": "ed14ea691e13541683372fd66bfabe19e3721eff14bc80fbf34fc339cbebf241",
+          "textNormalizedSha256": "ed14ea691e13541683372fd66bfabe19e3721eff14bc80fbf34fc339cbebf241",
+          "identitySha256": "ed14ea691e13541683372fd66bfabe19e3721eff14bc80fbf34fc339cbebf241"
         }
       ]
     },
     {
       "name": "vshu-cli",
       "sourcePath": "skills/vshu-cli",
-      "packageDigest": "b77e1712c27e72afa2a0b282652284d708bbd9fa32f1571d3744e208e4aec082",
+      "packageDigest": "8218661d9c844c1ed5f211cd118fe15009cb9c9b68f297c9262d8cbb7f09a6a9",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 3796,
+          "size": 3920,
           "executable": false,
           "classification": "text",
-          "exactSha256": "cf6801bb25eb41b24d8679ac632c62128e0c9ff9ab11678e7382033474a7719d",
-          "textNormalizedSha256": "cf6801bb25eb41b24d8679ac632c62128e0c9ff9ab11678e7382033474a7719d",
-          "identitySha256": "cf6801bb25eb41b24d8679ac632c62128e0c9ff9ab11678e7382033474a7719d"
+          "exactSha256": "049332c713bd0759fa9880e9ff6d4aa94b3be7faf12a3c6753c6210d3aecd3c3",
+          "textNormalizedSha256": "049332c713bd0759fa9880e9ff6d4aa94b3be7faf12a3c6753c6210d3aecd3c3",
+          "identitySha256": "049332c713bd0759fa9880e9ff6d4aa94b3be7faf12a3c6753c6210d3aecd3c3"
         }
       ]
     },
     {
       "name": "vshu-computer-use",
       "sourcePath": "skills/vshu-computer-use",
-      "packageDigest": "de7b14f172ad09dce3a5add45dff84cf667a97d2b32ba8678e8797002775c67d",
+      "packageDigest": "8b047b789d8f56444c90e2d3a4591057312ad753a94efece32f5981f5f11e233",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 3494,
+          "size": 3606,
           "executable": false,
           "classification": "text",
-          "exactSha256": "0c41885aaca2c45c697f180092620e3838b12bf1476facf67f930ab7df9f1a93",
-          "textNormalizedSha256": "0c41885aaca2c45c697f180092620e3838b12bf1476facf67f930ab7df9f1a93",
-          "identitySha256": "0c41885aaca2c45c697f180092620e3838b12bf1476facf67f930ab7df9f1a93"
+          "exactSha256": "fcc712289b01a4f041a4847a2ae790b74d6f495cd579a3d16454a56037314390",
+          "textNormalizedSha256": "fcc712289b01a4f041a4847a2ae790b74d6f495cd579a3d16454a56037314390",
+          "identitySha256": "fcc712289b01a4f041a4847a2ae790b74d6f495cd579a3d16454a56037314390"
         }
       ]
     },

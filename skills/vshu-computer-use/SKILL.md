@@ -7,7 +7,8 @@ description: >-
   in native apps and external browser windows (Chrome, Edge, Safari) or webviews.
   Prefer a programmatic path (shell, filesystem, git, HTTP, existing CLIs) whenever
   it can complete the task. Use only when an app window needs GUI control those
-  cannot reach. Do not use for Vshu's embedded browser (`vshu-cli`).
+  cannot reach. Do not use for Vshu's embedded browser, and do not use it to open or
+  automate websites in Chrome: ask built-in vs Chrome first and use `vshu chrome` (`vshu-cli`).
 ---
 
 # Vshu Computer Use

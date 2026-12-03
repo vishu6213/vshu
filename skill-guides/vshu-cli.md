@@ -7,7 +7,8 @@ description: >-
   "read/wait/send Vshu terminal", "handoff" / "handover" / "give this to another agent",
   "ask/tell/message another agent" (including an agent on a paired Vshu server), or
   "Vshu browser". Also use for opening, testing, screenshotting, or checking how a local or
-  external web page renders while working in Vshu, unless the user or project names another
+  external web page renders while working in Vshu, and for any request to open, search or
+  automate a website in a browser (ask built-in browser vs the user's Chrome first), unless the user or project names another
   browser tool; plain HTTP or API calls (curl, fetch) do not need it. Prefer it over raw git
   worktree, ad hoc PTYs, or Computer Use when Vshu state is involved. Use Computer Use only
   when a visible window needs GUI control that a CLI, filesystem, or API cannot do.
@@ -353,6 +354,14 @@ credentials. The commands and their permission are in `references/skill-sharing.
 it before publishing.
 
 <!-- /host-capability -->
+
+## Browser Choice: ask first
+
+When the user asks to open, search, or automate anything in a browser or website and has not named a browser, ask once before acting: **Vshu built-in browser** (`vshu browser ...`) or **their own Chrome** (`vshu chrome ...`, via the Vshu Chrome extension, which shows a live cursor, clicks and typing inside Chrome). Do not start with Computer Use for this; the OS may block its scripts and it cannot show the live cursor.
+
+- If they pick Chrome, run `vshu chrome status --json`. When `connected` is true, drive it with `vshu chrome navigate <url>`, `snapshot`, `click <@ref>`, `type <@ref> <text> --submit`, `press`, `scroll`, `screenshot`, `tabs`, `new-tab`, `tab`, `wait`.
+- If it is not connected, tell them to open the **Chrome extension** entry in the Vshu sidebar and press **Install extension**, or run `vshu chrome install`; then retry.
+- If the user already said which browser (or "in Chrome"), do not ask again.
 
 ## Built-In Browser
 
