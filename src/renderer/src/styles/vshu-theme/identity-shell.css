@@ -1,0 +1,189 @@
+/* Nocturne Ion component shapes. Loaded last so it wins over the earlier glass sheets. */
+:root:not([data-window-material]) {
+  /* Sidebar: squircle rows with an ion tick instead of pill capsules. */
+  & [data-contextual-tour-target='sidebar-navigation'] button {
+    border-radius: var(--vshu-r-sm);
+    position: relative;
+  }
+  & [data-contextual-tour-target='sidebar-navigation'] button:not(:first-child):hover {
+    background-image: var(--vshu-ion-gradient-soft);
+  }
+  & [data-contextual-tour-target='sidebar-navigation'] button:not(:first-child):hover::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 22%;
+    bottom: 22%;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--vshu-ion-gradient);
+  }
+  & [data-sidebar-section-title] {
+    letter-spacing: 0.2em;
+    font-weight: 600;
+    background-image: linear-gradient(100deg, var(--vshu-silver-lo), var(--vshu-silver-hi) 60%);
+  }
+  & [data-sidebar-section-title]::before {
+    content: '';
+    display: inline-block;
+    width: 9px;
+    height: 2px;
+    margin-right: 7px;
+    vertical-align: middle;
+    border-radius: 2px;
+    background: var(--vshu-ion-gradient);
+  }
+  & [data-sidebar-section-header] [data-sidebar-section-fold],
+  & [data-sidebar-section-header] [data-variant='ghost'],
+  & .titlebar-left .sidebar-toggle,
+  & .titlebar-left .titlebar-icon-button {
+    border-radius: var(--vshu-r-sm);
+  }
+
+  /* Project cards: faceted glass with a gradient spine. */
+  & [data-worktree-card-surface] {
+    border-radius: var(--vshu-r-md);
+  }
+  & [data-worktree-card-surface][data-worktree-card-active='primary']::before {
+    width: 3px;
+    background: linear-gradient(180deg, var(--vshu-ion-a), var(--vshu-ion-b));
+    box-shadow: 0 0 14px 1px var(--vshu-accent-glow);
+  }
+  & [data-repo-header-id] {
+    border-radius: var(--vshu-r-sm);
+  }
+  & [data-sidebar-content-shell] > .mt-auto > .mt-auto > .border-t {
+    border-radius: var(--vshu-r-md);
+    margin: 4px 8px 8px;
+  }
+  & [data-sidebar-content-shell] > .mt-auto > .mt-auto > .border-t button {
+    border-radius: var(--vshu-r-sm);
+  }
+
+  /* Bot teammate card: ion aura, gradient rim. */
+  & [data-vshu-bots-card] {
+    border-radius: var(--vshu-r-lg);
+    background-image:
+      radial-gradient(120% 90% at 0% 0%, rgb(139 123 255 / 0.2), transparent 60%),
+      radial-gradient(100% 90% at 100% 100%, rgb(79 216 255 / 0.13), transparent 62%);
+    box-shadow:
+      inset 0 0 0 1px rgb(154 140 255 / 0.28),
+      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      0 14px 30px -18px rgb(139 123 255 / 0.55);
+  }
+
+  /* Beam tabs: flat tabs with a full-width ion beam under the active one. */
+  & [data-testid='sortable-tab'] {
+    border-radius: var(--vshu-r-sm) var(--vshu-r-sm) 0 0;
+    padding-inline: 12px 8px;
+  }
+  & [data-testid='sortable-tab'][data-active='false']:hover {
+    background-image: none;
+    background-color: color-mix(in srgb, var(--foreground) 5%, transparent);
+  }
+  & [data-testid='sortable-tab'][data-active='true'] {
+    background-color: transparent;
+    background-image: linear-gradient(
+      180deg,
+      rgb(139 123 255 / 0.2) 0%,
+      rgb(79 216 255 / 0.05) 70%,
+      transparent 100%
+    );
+    background-size: auto;
+    background-position: 0 0;
+    background-origin: padding-box;
+    background-clip: border-box;
+    border-color: transparent;
+    box-shadow: none;
+  }
+  & [data-testid='sortable-tab'] .bg-tab-active-indicator {
+    left: 8px;
+    right: 8px;
+    width: auto;
+    bottom: 0;
+    height: 2px;
+    border-radius: 2px 2px 0 0;
+    background: var(--vshu-ion-gradient);
+    box-shadow: 0 0 12px 1px var(--vshu-accent-glow);
+  }
+  & [data-testid='sortable-tab'] [data-tab-close-button],
+  & [data-tab-group-strip-id] :is([aria-label='New tab'], [aria-label='Add quick command']) {
+    border-radius: var(--vshu-r-sm);
+  }
+
+  /* Prompt composer: floating deck with an ion rim that lights up on focus. */
+  & .native-chat-composer-card {
+    border-radius: var(--vshu-r-lg);
+    transition:
+      border-color 160ms ease,
+      box-shadow 200ms ease;
+  }
+  & .native-chat-composer-card:focus-within {
+    border-color: rgb(154 140 255 / 0.6);
+    box-shadow:
+      var(--vshu-glass-shadow),
+      0 0 0 1px rgb(139 123 255 / 0.22),
+      0 0 34px -10px var(--vshu-accent-glow);
+  }
+
+  /* Buttons: primary is an ion gradient, the rest are squircles. */
+  & [data-slot='button'][data-variant='default'] {
+    background-image: linear-gradient(135deg, #8b7bff 0%, #5f8cff 55%, #4fd8ff 130%);
+    background-size: 100% 100%;
+    background-position: 0 0;
+    color: #07060f;
+    font-weight: 600;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      0 8px 22px -10px var(--vshu-accent-glow);
+  }
+  & [data-slot='button'][data-variant='default']:not(:disabled):hover {
+    background-position: 0 0;
+    filter: brightness(1.08);
+  }
+  & [data-slot='button'] {
+    border-radius: var(--vshu-r-sm);
+  }
+  & :is([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger']) {
+    border-radius: var(--vshu-r-sm);
+  }
+
+  /* Dialogs, menus, command palette. */
+  & [data-slot='dialog-content']:not(.plugin-security-chrome, .plugin-security-chrome *),
+  & [data-slot='command-dialog-content'] {
+    border-radius: 18px;
+    border-color: rgb(154 140 255 / 0.22);
+  }
+  &
+    :is(
+      [data-slot='popover-content'],
+      [data-slot='dropdown-menu-content'],
+      [data-slot='context-menu-content'],
+      [data-slot='select-content']
+    ) {
+    border-radius: var(--vshu-r-md);
+    border-color: rgb(154 140 255 / 0.2);
+  }
+  & [data-slot='command-item'] {
+    border-radius: var(--vshu-r-sm);
+  }
+  & [data-slot='command-item'][data-selected='true'] {
+    background-image: var(--vshu-ion-gradient-soft);
+    box-shadow: inset 2px 0 0 var(--vshu-ion-a);
+  }
+
+  /* Status bar: ion hairline across the top edge. */
+  & [data-vshu-status-bar] {
+    border-top-color: transparent;
+    background-image: linear-gradient(
+      90deg,
+      transparent 2%,
+      rgb(139 123 255 / 0.55) 30%,
+      rgb(79 216 255 / 0.5) 70%,
+      transparent 98%
+    );
+    background-size: 100% 1px;
+    background-position: top;
+    background-repeat: no-repeat;
+  }
+}
