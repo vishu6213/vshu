@@ -422,6 +422,7 @@
     "resources/plugins/declarative/*.mjs",
     "**/node_modules",
     "**/dist",
+    "chrome-extension/**",
     "**/out",
     "cloud/**",
     ".github/actions/cloud-sql-rollout-lease/**",

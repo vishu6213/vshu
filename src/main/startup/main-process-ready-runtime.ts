@@ -203,4 +203,22 @@ export async function initializeReadyRuntimeServices(): Promise<void> {
     native: desktopCoreNative(store),
     registerCleanup: (cleanup) => app.once('will-quit', cleanup)
   })
+  void import('../browser/chrome-extension-bridge')
+    .then(async ({ ChromeExtensionBridge, CHROME_EXTENSION_BRIDGE_DEFAULT_PORT }) => {
+      const port =
+        Number(process.env.VSHU_CHROME_BRIDGE_PORT) || CHROME_EXTENSION_BRIDGE_DEFAULT_PORT
+      const { installChromeExtensionFiles } = await import('../browser/chrome-extension-files')
+      const bridge = new ChromeExtensionBridge(
+        port,
+        undefined,
+        installChromeExtensionFiles(app.getAppPath()) ?? undefined
+      )
+      await bridge.start()
+      app.once('will-quit', () => {
+        void bridge.stop()
+      })
+    })
+    .catch(() => {
+      // Another Vshu instance or standalone bridge may already hold the localhost port.
+    })
 }

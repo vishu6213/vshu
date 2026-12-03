@@ -175,6 +175,7 @@ const nativeChatVisualsResource = {
   to: 'native-chat-visuals'
 }
 // SSH deploy resolves process.resourcesPath/relay; extraResources keeps bundles on real disk.
+const chromeExtensionResource = { from: 'chrome-extension', to: 'chrome-extension' }
 const relayExtraResource = {
   from: 'out/relay',
   to: 'relay'
@@ -217,6 +218,7 @@ const commonExtraResources = [
     filter: ['vshu-terminal-host', 'vshu-terminal-host.exe']
   },
   relayExtraResource,
+  chromeExtensionResource,
   vshudTemplateExtraResource,
   vshudTemplateNodeModulesExtraResource,
   ...bundledRipgrepExtraResources,

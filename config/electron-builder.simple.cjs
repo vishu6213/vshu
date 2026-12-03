@@ -36,6 +36,7 @@ module.exports = {
     'node_modules/**'
   ],
   extraResources: [
+    { from: 'chrome-extension', to: 'chrome-extension' },
     {
       from: 'node_modules/@vscode/ripgrep-universal/bin',
       to: 'ripgrep',

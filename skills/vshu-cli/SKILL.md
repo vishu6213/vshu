@@ -62,3 +62,9 @@ included, still cannot connect after about 30 seconds of retries. If a command f
 permissions, and do not run `VSHU open` or restart Vshu. If `skills get` is unknown, explain
 that updating Vshu restores the guide; use `--help` for read-only discovery and do not guess
 unsupported commands.
+
+## Browser Choice: Embedded Browser vs Chrome Extension
+
+- When the user asks to automate or interact with a web page and has not specified which browser to use, ask them whether to use **Vshu's built-in browser** (`VSHU browser ...`) or **system Google Chrome** (`VSHU chrome ...` via the Vshu Chrome Extension).
+- If the user chooses **Google Chrome** or asks to use the **Chrome extension**, run `VSHU chrome status --json` first, then automate with `VSHU chrome navigate`, `snapshot`, `click`, `type`, `press`, `scroll`, `screenshot`, and `tabs`. Every click and type animates a live Vshu cursor directly inside the Chrome tab.
+- If `VSHU chrome status` says the extension is not connected, remind the user to load `chrome-extension/` in `chrome://extensions` (or start Vshu Desktop / `VSHU chrome bridge`).

@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Vshu Browser Bridge",
+  "version": "1.1.0",
+  "description": "Control Google Chrome from Vshu agents with live cursor, clicks, typing, snapshots, and screenshots.",
+  "permissions": ["tabs", "scripting", "debugger", "storage", "alarms"],
+  "host_permissions": ["<all_urls>"],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Vshu Browser Bridge",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["cursor-overlay.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
