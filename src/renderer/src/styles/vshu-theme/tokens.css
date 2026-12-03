@@ -20,8 +20,8 @@
   --vshu-dur-slow: 240ms;
   /* Real backdrop blur is reserved for a handful of large, static shell surfaces (status dock,
      settings rail, composer, dialogs, command palette). Capped at 18px. */
-  --vshu-blur: blur(14px) saturate(150%);
-  --vshu-blur-strong: blur(18px) saturate(150%);
+  --vshu-blur: none; /* backdrop blur re-runs on every scrolled frame; glass is painted instead */
+  --vshu-blur-strong: none;
 }
 
 /* Structural Liquid Glass tokens shared by built-in and plugin themes in dark mode. */

@@ -27,20 +27,10 @@
 :root:not([data-window-material]) {
   /* Workspace rim: a one-pixel prism border drawn by the existing ring pseudo-element. */
   & [data-workspace-shell-content]::after {
-    box-shadow: none;
-    padding: 1px;
-    background: linear-gradient(
-      155deg,
-      rgb(215 226 244 / 0.7) 0%,
-      rgb(215 226 244 / 0.08) 38%,
-      rgb(140 170 210 / 0.1) 66%,
-      rgb(140 170 210 / 0.55) 100%
-    );
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
+    /* One cheap inset hairline; a masked gradient ring repainted over the scrolling chat. */
+    padding: 0;
+    background: none;
+    box-shadow: inset 0 0 0 1px rgb(200 214 238 / 0.2);
   }
 
   /* Active project card: lit violet glass with a clear spine. */
