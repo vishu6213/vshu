@@ -52,16 +52,16 @@
     {
       "name": "vshu-cli",
       "sourcePath": "skills/vshu-cli",
-      "packageDigest": "8218661d9c844c1ed5f211cd118fe15009cb9c9b68f297c9262d8cbb7f09a6a9",
+      "packageDigest": "e7c7261bf98763c8a1a53b6862308d8b7ecf9c66dc1b6ab3dc51136ec1b3f022",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 3920,
+          "size": 4361,
           "executable": false,
           "classification": "text",
-          "exactSha256": "049332c713bd0759fa9880e9ff6d4aa94b3be7faf12a3c6753c6210d3aecd3c3",
-          "textNormalizedSha256": "049332c713bd0759fa9880e9ff6d4aa94b3be7faf12a3c6753c6210d3aecd3c3",
-          "identitySha256": "049332c713bd0759fa9880e9ff6d4aa94b3be7faf12a3c6753c6210d3aecd3c3"
+          "exactSha256": "a10af7c1efbb8ed4ddec945bc1f486b2b79928628dd2d0e6ab5d666954d5ed59",
+          "textNormalizedSha256": "a10af7c1efbb8ed4ddec945bc1f486b2b79928628dd2d0e6ab5d666954d5ed59",
+          "identitySha256": "a10af7c1efbb8ed4ddec945bc1f486b2b79928628dd2d0e6ab5d666954d5ed59"
         }
       ]
     },

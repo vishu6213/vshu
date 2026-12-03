@@ -1,6 +1,10 @@
 ---
 name: vshu-cli
 description: >-
+  Use FIRST whenever the user asks to open, search, browse or automate any website or browser
+  (YouTube, Wikipedia, a dashboard, "open in Chrome", clicks and typing on a page): ask whether to use
+  Vshu's built-in browser or their own Chrome (Vshu Chrome extension, live cursor), then drive it with
+  `vshu goto`/`vshu snapshot`/`vshu click` (built-in) or `vshu chrome` (Chrome); never open URLs with Start-Process or Computer Use instead.
   Operate Vshu-managed worktrees, folder contexts, terminals, repos, automations, worktree
   comments, and Vshu's embedded browser through the `vshu` CLI. Use when the user says
   "$vshu-cli", "Vshu worktree", "child worktree", "spawn codex/claude in a worktree",

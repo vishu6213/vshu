@@ -902,6 +902,10 @@ const VSHU_CLI_MARKDOWN = [
   "---",
   "name: vshu-cli",
   "description: >-",
+  "  Use FIRST whenever the user asks to open, search, browse or automate any website or browser",
+  "  (YouTube, Wikipedia, a dashboard, \"open in Chrome\", clicks and typing on a page): ask whether to use",
+  "  Vshu's built-in browser or their own Chrome (Vshu Chrome extension, live cursor), then drive it with",
+  "  `vshu goto`/`vshu snapshot`/`vshu click` (built-in) or `vshu chrome` (Chrome); never open URLs with Start-Process or Computer Use instead.",
   "  Operate Vshu-managed worktrees, folder contexts, terminals, repos, automations, worktree",
   "  comments, and Vshu's embedded browser through the `vshu` CLI. Use when the user says",
   "  \"$vshu-cli\", \"Vshu worktree\", \"child worktree\", \"spawn codex/claude in a worktree\",",
@@ -1258,7 +1262,7 @@ const VSHU_CLI_MARKDOWN = [
   "",
   "## Browser Choice: ask first",
   "",
-  "When the user asks to open, search, or automate anything in a browser or website and has not named a browser, ask once before acting: **Vshu built-in browser** (`vshu browser ...`) or **their own Chrome** (`vshu chrome ...`, via the Vshu Chrome extension, which shows a live cursor, clicks and typing inside Chrome). Do not start with Computer Use for this; the OS may block its scripts and it cannot show the live cursor.",
+  "When the user asks to open, search, or automate anything in a browser or website and has not named a browser, ask once before acting: **Vshu built-in browser** (`vshu tab current`, `vshu goto`, `vshu snapshot`, `vshu click`; see references/browser.md) or **their own Chrome** (`vshu chrome ...`, via the Vshu Chrome extension, which shows a live cursor, clicks and typing inside Chrome). Do not start with Computer Use for this; the OS may block its scripts and it cannot show the live cursor.",
   "",
   "- If they pick Chrome, run `vshu chrome status --json`. When `connected` is true, drive it with `vshu chrome navigate <url>`, `snapshot`, `click <@ref>`, `type <@ref> <text> --submit`, `press`, `scroll`, `screenshot`, `tabs`, `new-tab`, `tab`, `wait`.",
   "- If it is not connected, tell them to open the **Chrome extension** entry in the Vshu sidebar and press **Install extension**, or run `vshu chrome install`; then retry.",
@@ -5314,7 +5318,7 @@ export const BUNDLED_SKILL_GUIDES = [
   },
   {
     name: "vshu-cli",
-    description: "Operate Vshu-managed worktrees, folder contexts, terminals, repos, automations, worktree comments, and Vshu's embedded browser through the `vshu` CLI. Use when the user says \"$vshu-cli\", \"Vshu worktree\", \"child worktree\", \"spawn codex/claude in a worktree\", \"read/wait/send Vshu terminal\", \"handoff\" / \"handover\" / \"give this to another agent\", \"ask/tell/message another agent\" (including an agent on a paired Vshu server), or \"Vshu browser\". Also use for opening, testing, screenshotting, or checking how a local or external web page renders while working in Vshu, and for any request to open, search or automate a website in a browser (ask built-in browser vs the user's Chrome first), unless the user or project names another browser tool; plain HTTP or API calls (curl, fetch) do not need it. Prefer it over raw git worktree, ad hoc PTYs, or Computer Use when Vshu state is involved. Use Computer Use only when a visible window needs GUI control that a CLI, filesystem, or API cannot do.",
+    description: "Use FIRST whenever the user asks to open, search, browse or automate any website or browser (YouTube, Wikipedia, a dashboard, \"open in Chrome\", clicks and typing on a page): ask whether to use Vshu's built-in browser or their own Chrome (Vshu Chrome extension, live cursor), then drive it with `vshu goto`/`vshu snapshot`/`vshu click` (built-in) or `vshu chrome` (Chrome); never open URLs with Start-Process or Computer Use instead. Operate Vshu-managed worktrees, folder contexts, terminals, repos, automations, worktree comments, and Vshu's embedded browser through the `vshu` CLI. Use when the user says \"$vshu-cli\", \"Vshu worktree\", \"child worktree\", \"spawn codex/claude in a worktree\", \"read/wait/send Vshu terminal\", \"handoff\" / \"handover\" / \"give this to another agent\", \"ask/tell/message another agent\" (including an agent on a paired Vshu server), or \"Vshu browser\". Also use for opening, testing, screenshotting, or checking how a local or external web page renders while working in Vshu, and for any request to open, search or automate a website in a browser (ask built-in browser vs the user's Chrome first), unless the user or project names another browser tool; plain HTTP or API calls (curl, fetch) do not need it. Prefer it over raw git worktree, ad hoc PTYs, or Computer Use when Vshu state is involved. Use Computer Use only when a visible window needs GUI control that a CLI, filesystem, or API cannot do.",
     markdown: VSHU_CLI_MARKDOWN,
     aliases: [],
     references: [{ name: "artifacts", markdown: VSHU_CLI_ARTIFACTS_REFERENCE_MARKDOWN }, { name: "automations", markdown: VSHU_CLI_AUTOMATIONS_REFERENCE_MARKDOWN }, { name: "bot-import", markdown: VSHU_CLI_BOT_IMPORT_REFERENCE_MARKDOWN }, { name: "bots", markdown: VSHU_CLI_BOTS_REFERENCE_MARKDOWN }, { name: "browser", markdown: VSHU_CLI_BROWSER_REFERENCE_MARKDOWN }, { name: "composio", markdown: VSHU_CLI_COMPOSIO_REFERENCE_MARKDOWN }, { name: "google-setup", markdown: VSHU_CLI_GOOGLE_SETUP_REFERENCE_MARKDOWN }, { name: "plugins", markdown: VSHU_CLI_PLUGINS_REFERENCE_MARKDOWN }, { name: "skill-sharing", markdown: VSHU_CLI_SKILL_SHARING_REFERENCE_MARKDOWN }]

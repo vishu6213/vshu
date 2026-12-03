@@ -7,9 +7,9 @@ import { RuntimeClientError } from '../runtime/connection/types'
 import {
   CHROME_EXTENSION_BRIDGE_DEFAULT_PORT,
   ChromeExtensionBridge
-} from '../../main/browser/chrome-extension-bridge'
-import { readChromeBridgeInfo } from '../../main/browser/chrome-bridge-info'
-import { installChromeExtensionFiles } from '../../main/browser/chrome-extension-files'
+} from '../../shared/chrome-extension/chrome-extension-bridge'
+import { readChromeBridgeInfo } from '../../shared/chrome-extension/chrome-bridge-info'
+import { installChromeExtensionFiles } from '../../shared/chrome-extension/chrome-extension-files'
 
 function outputChromeResult(ctx: HandlerContext, result: unknown, text?: string): void {
   if (ctx.json) {

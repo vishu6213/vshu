@@ -203,11 +203,12 @@ export async function initializeReadyRuntimeServices(): Promise<void> {
     native: desktopCoreNative(store),
     registerCleanup: (cleanup) => app.once('will-quit', cleanup)
   })
-  void import('../browser/chrome-extension-bridge')
+  void import('../../shared/chrome-extension/chrome-extension-bridge')
     .then(async ({ ChromeExtensionBridge, CHROME_EXTENSION_BRIDGE_DEFAULT_PORT }) => {
       const port =
         Number(process.env.VSHU_CHROME_BRIDGE_PORT) || CHROME_EXTENSION_BRIDGE_DEFAULT_PORT
-      const { installChromeExtensionFiles } = await import('../browser/chrome-extension-files')
+      const { installChromeExtensionFiles } =
+        await import('../../shared/chrome-extension/chrome-extension-files')
       const extensionDir = installChromeExtensionFiles(app.getAppPath())
       const bridge = new ChromeExtensionBridge(port, undefined, extensionDir ?? undefined)
       const { registerChromeExtensionIpc } = await import('../browser/chrome-extension-ipc')

@@ -1,6 +1,10 @@
 ---
 name: vshu-cli
 description: >-
+  Use FIRST whenever the user asks to open, search, browse or automate any website or browser
+  (YouTube, Wikipedia, a dashboard, "open in Chrome", clicks and typing on a page): ask whether to use
+  Vshu's built-in browser or their own Chrome (Vshu Chrome extension, live cursor), then drive it with
+  `vshu goto`/`vshu snapshot`/`vshu click` (built-in) or `vshu chrome` (Chrome); never open URLs with Start-Process or Computer Use instead.
   Operate Vshu-managed worktrees, folder contexts, terminals, repos, automations, worktree
   comments, and Vshu's embedded browser through the `vshu` CLI. Use when the user says
   "$vshu-cli", "Vshu worktree", "child worktree", "spawn codex/claude in a worktree",
@@ -357,7 +361,7 @@ it before publishing.
 
 ## Browser Choice: ask first
 
-When the user asks to open, search, or automate anything in a browser or website and has not named a browser, ask once before acting: **Vshu built-in browser** (`vshu browser ...`) or **their own Chrome** (`vshu chrome ...`, via the Vshu Chrome extension, which shows a live cursor, clicks and typing inside Chrome). Do not start with Computer Use for this; the OS may block its scripts and it cannot show the live cursor.
+When the user asks to open, search, or automate anything in a browser or website and has not named a browser, ask once before acting: **Vshu built-in browser** (`vshu tab current`, `vshu goto`, `vshu snapshot`, `vshu click`; see references/browser.md) or **their own Chrome** (`vshu chrome ...`, via the Vshu Chrome extension, which shows a live cursor, clicks and typing inside Chrome). Do not start with Computer Use for this; the OS may block its scripts and it cannot show the live cursor.
 
 - If they pick Chrome, run `vshu chrome status --json`. When `connected` is true, drive it with `vshu chrome navigate <url>`, `snapshot`, `click <@ref>`, `type <@ref> <text> --submit`, `press`, `scroll`, `screenshot`, `tabs`, `new-tab`, `tab`, `wait`.
 - If it is not connected, tell them to open the **Chrome extension** entry in the Vshu sidebar and press **Install extension**, or run `vshu chrome install`; then retry.

@@ -1,6 +1,6 @@
 import { ipcMain, shell } from 'electron'
 import { spawn } from 'node:child_process'
-import type { ChromeExtensionBridge } from './chrome-extension-bridge'
+import type { ChromeExtensionBridge } from '../../shared/chrome-extension/chrome-extension-bridge'
 import type { ChromeExtensionStatus } from '../../shared/chrome-extension-types'
 
 function openChromeExtensionsPage(): void {
