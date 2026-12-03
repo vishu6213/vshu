@@ -78,6 +78,7 @@ export function BotAvatarTile({
   return (
     <span
       aria-hidden
+      data-vshu-bot-avatar=""
       style={style}
       className={cn(
         'relative flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-muted text-xs font-semibold text-foreground',

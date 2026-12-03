@@ -90,8 +90,18 @@ export function startAmbientMotion(
   const hasBlockingRootAttribute = (): boolean =>
     PAUSE_ROOT_ATTRIBUTES.some((attr) => doc.documentElement.hasAttribute(attr))
 
-  const isHiddenByLayout = (): boolean =>
-    typeof win.getComputedStyle === 'function' && win.getComputedStyle(root)?.display === 'none'
+  // Why: the black theme hides the drifting orbs and paints a static backdrop; with nothing visible
+  // to move, the loop stops instead of updating hidden layers every frame.
+  const isHiddenByLayout = (): boolean => {
+    if (typeof win.getComputedStyle !== 'function') {
+      return false
+    }
+    const orb = root.querySelector('.vshu-ambient__orb')
+    return (
+      win.getComputedStyle(root)?.display === 'none' ||
+      (orb !== null && win.getComputedStyle(orb)?.display === 'none')
+    )
+  }
 
   const canAnimate = (): boolean =>
     !disposed &&
