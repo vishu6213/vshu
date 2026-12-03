@@ -1,0 +1,86 @@
+/* Light theme counterpart: the same shapes, drawn with dark ink instead of silver light. */
+:root.light:not([data-window-material]) {
+  --vshu-tint: 0 0 0;
+  --vshu-ion-a: #2b3140;
+  --vshu-ion-b: #8a94a8;
+  --vshu-accent: #4b5a78;
+
+  & [data-contextual-tour-target='sidebar-navigation'] > :is(button, div) > button,
+  & [data-contextual-tour-target='sidebar-navigation'] > button {
+    background-color: rgb(255 255 255 / 0.62);
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 0.08),
+      0 6px 16px -12px rgb(0 0 0 / 0.35);
+  }
+  & [data-contextual-tour-target='sidebar-navigation'] > :is(button, div) > button:hover,
+  & [data-contextual-tour-target='sidebar-navigation'] > button:hover {
+    background-color: rgb(255 255 255 / 0.9);
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 0.14),
+      0 10px 22px -12px rgb(0 0 0 / 0.4);
+  }
+  & [data-sidebar-content-shell] [data-worktree-sticky-header] {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--worktree-sidebar) 88%, transparent) 70%,
+      transparent 100%
+    );
+  }
+  & [data-repo-header-id] {
+    background-color: rgb(0 0 0 / 0.04);
+  }
+  & [data-vshu-bots-card] {
+    background-image: none;
+    background-color: rgb(255 255 255 / 0.7);
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 0.09),
+      0 10px 24px -16px rgb(0 0 0 / 0.35);
+  }
+  & .native-chat-empty-state-content p.text-sm.font-medium {
+    background: linear-gradient(100deg, #0f1218 0%, #384154 60%, #6b768c 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  & .native-chat-empty-state-content > :first-child {
+    background: radial-gradient(70% 70% at 30% 20%, rgb(255 255 255 / 0.9), rgb(0 0 0 / 0.04));
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 0.12),
+      0 12px 30px -14px rgb(0 0 0 / 0.35);
+  }
+  & .native-chat-composer-card {
+    border-color: rgb(0 0 0 / 0.14);
+    box-shadow:
+      0 14px 34px -22px rgb(0 0 0 / 0.4),
+      inset 0 1px 0 rgb(255 255 255 / 0.9);
+  }
+  & .native-chat-composer-card:focus-within {
+    border-color: rgb(0 0 0 / 0.34);
+    box-shadow:
+      0 14px 34px -20px rgb(0 0 0 / 0.45),
+      0 0 0 3px rgb(0 0 0 / 0.06);
+  }
+  & [data-slot='button'][data-variant='default'] {
+    background-image: linear-gradient(135deg, #2f3545 0%, #141821 100%);
+    color: #ffffff;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.22),
+      0 8px 20px -10px rgb(0 0 0 / 0.55);
+  }
+  & [data-testid='sortable-tab'][data-active='true'] {
+    background-image: linear-gradient(180deg, rgb(0 0 0 / 0.07), transparent);
+  }
+  & [data-vshu-status-bar] {
+    background-image: linear-gradient(90deg, transparent 2%, rgb(0 0 0 / 0.2) 50%, transparent 98%);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+  }
+  & [data-vshu-bot-avatar] {
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.7),
+      0 0 0 1px rgb(0 0 0 / 0.14),
+      0 6px 14px -8px rgb(0 0 0 / 0.5);
+  }
+  & [data-app-rail-nav] {
+    background-color: rgb(0 0 0 / 0.025);
+    box-shadow: inset -1px 0 0 rgb(0 0 0 / 0.08);
+  }
+}

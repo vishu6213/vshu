@@ -9,10 +9,10 @@
 
   /* App rail (Settings > Experimental): frosted strip with soft glowing glyph buttons. */
   & [data-app-rail-nav] {
-    background-color: rgb(255 255 255 / 0.018);
-    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 40%);
+    background-color: rgb(var(--vshu-tint) / 0.018);
+    background-image: linear-gradient(180deg, rgb(var(--vshu-tint) / 0.05), transparent 40%);
     border-right-color: transparent;
-    box-shadow: inset -1px 0 0 rgb(255 255 255 / 0.07);
+    box-shadow: inset -1px 0 0 rgb(var(--vshu-tint) / 0.07);
   }
   & [data-app-rail-item] {
     border-radius: 11px;
@@ -22,9 +22,9 @@
       transform 140ms var(--vshu-ease-out);
   }
   & [data-app-rail-item]:hover {
-    background-color: rgb(255 255 255 / 0.08);
+    background-color: rgb(var(--vshu-tint) / 0.08);
     box-shadow:
-      inset 0 0 0 1px rgb(255 255 255 / 0.14),
+      inset 0 0 0 1px rgb(var(--vshu-tint) / 0.14),
       0 0 16px -6px rgb(205 218 238 / 0.45);
     transform: translateY(-1px);
   }
@@ -36,7 +36,7 @@
   & [data-vshu-bot-avatar] {
     border-radius: 32%;
     box-shadow:
-      inset 0 0 0 1px rgb(255 255 255 / 0.22),
+      inset 0 0 0 1px rgb(var(--vshu-tint) / 0.22),
       0 0 0 1px rgb(0 0 0 / 0.55),
       0 6px 14px -6px rgb(0 0 0 / 0.9),
       0 0 16px -6px rgb(205 218 238 / 0.4);
@@ -48,8 +48,8 @@
     border-radius: inherit;
     background: linear-gradient(
       155deg,
-      rgb(255 255 255 / 0.3) 0%,
-      rgb(255 255 255 / 0.06) 34%,
+      rgb(var(--vshu-tint) / 0.3) 0%,
+      rgb(var(--vshu-tint) / 0.06) 34%,
       transparent 52%
     );
     pointer-events: none;

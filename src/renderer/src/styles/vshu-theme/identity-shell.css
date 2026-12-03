@@ -68,7 +68,7 @@
       radial-gradient(100% 90% at 100% 100%, rgb(140 170 210 / 0.13), transparent 62%);
     box-shadow:
       inset 0 0 0 1px rgb(215 226 244 / 0.28),
-      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      inset 0 1px 0 rgb(var(--vshu-tint) / 0.08),
       0 14px 30px -18px rgb(205 218 238 / 0.55);
   }
 
@@ -134,7 +134,7 @@
     color: #07060f;
     font-weight: 600;
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      inset 0 1px 0 rgb(var(--vshu-tint) / 0.35),
       0 8px 22px -10px var(--vshu-accent-glow);
   }
   & [data-slot='button'][data-variant='default']:not(:disabled):hover {
