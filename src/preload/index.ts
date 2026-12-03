@@ -44,6 +44,7 @@ import { codexAccountsApi } from './api/agent-accounts/codex-accounts-bridge'
 import { claudeAccountsApi } from './api/agent-accounts/claude-accounts-bridge'
 import { antigravityAccountsApi } from './api/agent-accounts/antigravity-accounts-bridge'
 import { cliApi } from './api/cli-install/cli-bridge'
+import { chromeExtensionApi } from './api/chrome-extension/chrome-extension-bridge'
 import { vshuUninstallApi } from './api/vshu-uninstall/vshu-uninstall-bridge'
 import { codexConfigSyncApi } from './api/agent-accounts/codex-config-sync-bridge'
 import { preflightApi } from './api/preflight/preflight-bridge'
@@ -161,6 +162,7 @@ const api = {
   claudeAccounts: claudeAccountsApi,
   antigravityAccounts: antigravityAccountsApi,
   cli: cliApi,
+  chromeExtension: chromeExtensionApi,
   vshuUninstall: vshuUninstallApi,
   codexConfigSync: codexConfigSyncApi,
   preflight: preflightApi,

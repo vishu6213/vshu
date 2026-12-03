@@ -23,6 +23,7 @@ import type { AppApi, E2EApi, PlatformApi } from './api/app-api'
 import type { AutomationsApi } from './api/automations/automation-api'
 import type { BrowserApi } from './api/browser/browser-api'
 import type { CliApi } from './api/cli-install/cli-install-api'
+import type { ChromeExtensionApi } from './api/chrome-extension/chrome-extension-api'
 import type { VshuUninstallApi } from './api/vshu-uninstall/vshu-uninstall-api'
 import type { CrashReportsApi, FeedbackApi } from './api/diagnostics/crash-report-api'
 import type { DashboardApi, TerminalPreviewApi } from './api/window-ui/dashboard-api'
@@ -140,6 +141,8 @@ export type PreloadApi = {
   /** Absent from the web client, whose host's own window moves the host's terminals. */
   antigravityAccounts?: AntigravityAccountsApi
   cli: CliApi
+  /** Absent from the web client; the extension pairs with the desktop app only. */
+  chromeExtension?: ChromeExtensionApi
   vshuUninstall: VshuUninstallApi
   codexConfigSync: CodexConfigSyncApi
   preflight: PreflightApi

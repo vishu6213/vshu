@@ -208,11 +208,10 @@ export async function initializeReadyRuntimeServices(): Promise<void> {
       const port =
         Number(process.env.VSHU_CHROME_BRIDGE_PORT) || CHROME_EXTENSION_BRIDGE_DEFAULT_PORT
       const { installChromeExtensionFiles } = await import('../browser/chrome-extension-files')
-      const bridge = new ChromeExtensionBridge(
-        port,
-        undefined,
-        installChromeExtensionFiles(app.getAppPath()) ?? undefined
-      )
+      const extensionDir = installChromeExtensionFiles(app.getAppPath())
+      const bridge = new ChromeExtensionBridge(port, undefined, extensionDir ?? undefined)
+      const { registerChromeExtensionIpc } = await import('../browser/chrome-extension-ipc')
+      registerChromeExtensionIpc(bridge, extensionDir)
       await bridge.start()
       app.once('will-quit', () => {
         void bridge.stop()
