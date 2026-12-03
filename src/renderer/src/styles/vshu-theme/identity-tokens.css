@@ -4,9 +4,9 @@
  * Tokens only here; component shapes live in identity-shell.css. Static paint, no new blur.
  */
 :root {
-  --vshu-ion-a: #8b7bff;
-  --vshu-ion-b: #4fd8ff;
-  --vshu-ion-c: #ff8fb8;
+  --vshu-ion-a: #e6ecf6;
+  --vshu-ion-b: #8ea4c4;
+  --vshu-ion-c: #ffffff;
   --vshu-r-sm: 8px;
   --vshu-r-md: 11px;
   --vshu-r-lg: 16px;
@@ -19,48 +19,48 @@
 }
 
 :root.dark:not([data-window-material]) {
-  --vshu-accent: #9a8cff;
-  --vshu-accent-soft: rgb(154 140 255 / 0.16);
-  --vshu-accent-glow: rgb(139 123 255 / 0.34);
+  --vshu-accent: #cfd9ea;
+  --vshu-accent-soft: rgb(215 226 244 / 0.16);
+  --vshu-accent-glow: rgb(205 218 238 / 0.34);
   --vshu-chroma-a: var(--vshu-ion-a);
   --vshu-chroma-b: var(--vshu-ion-b);
   --vshu-chroma-rim: linear-gradient(
     125deg,
-    rgb(139 123 255 / 0.85) 0%,
-    rgb(79 216 255 / 0.7) 55%,
-    rgb(255 143 184 / 0.45) 100%
+    rgb(205 218 238 / 0.85) 0%,
+    rgb(140 170 210 / 0.7) 55%,
+    rgb(255 255 255 / 0.45) 100%
   );
   --vshu-focus-ring:
-    0 0 0 1px rgb(0 0 0 / 0.9), 0 0 0 2px rgb(139 123 255 / 0.65),
+    0 0 0 1px rgb(0 0 0 / 0.9), 0 0 0 2px rgb(205 218 238 / 0.65),
     0 0 20px -2px var(--vshu-accent-glow);
 }
 
 :root.dark:not([data-theme-background], [data-window-material], [style*='--background:']) {
-  --vshu-accent: #9a8cff;
-  --ring: #9a8cff;
-  --worktree-sidebar-ring: #9a8cff;
-  --sidebar-ring: #9a8cff;
-  --tab-active-indicator: #8b7bff;
-  --unread: #7be4ff;
-  --ai-action-accent: #b9aeff;
-  --vshu-silver-hi: #f4f2ff;
-  --vshu-silver: #cfcaf0;
-  --vshu-silver-lo: #8d89ad;
-  --muted-foreground: #a6a3bd;
-  --border: #1d1b2b;
-  --worktree-sidebar-border: #191728;
-  --sidebar-border: #191728;
-  --accent: #181629;
-  --worktree-sidebar-accent: #17152a;
-  --sidebar-accent: #17152a;
-  --secondary: #121120;
-  --muted: #0d0c16;
-  --card: #05040a;
-  --popover: #07060d;
-  --vshu-island-surface: rgb(7 6 13 / 0.66);
-  --vshu-workspace-surface: rgb(3 2 7 / 0.58);
-  --vshu-sidebar-surface: rgb(7 6 13 / 0.66);
-  --vshu-dock-surface: rgb(8 7 15 / 0.72);
-  --floating-surface: rgb(10 9 18 / 0.82);
-  --dialog-surface: rgb(6 5 11 / 0.9);
+  --vshu-accent: #cfd9ea;
+  --ring: #cfd9ea;
+  --worktree-sidebar-ring: #cfd9ea;
+  --sidebar-ring: #cfd9ea;
+  --tab-active-indicator: #e6ecf6;
+  --unread: #dbe6f7;
+  --ai-action-accent: #dfe6f2;
+  --vshu-silver-hi: #f5f7fb;
+  --vshu-silver: #c9d0dc;
+  --vshu-silver-lo: #8c93a1;
+  --muted-foreground: #a4abb8;
+  --border: #1d1f25;
+  --worktree-sidebar-border: #1a1c22;
+  --sidebar-border: #1a1c22;
+  --accent: #16181e;
+  --worktree-sidebar-accent: #15171d;
+  --sidebar-accent: #15171d;
+  --secondary: #101218;
+  --muted: #0b0c11;
+  --card: #040406;
+  --popover: #07070a;
+  --vshu-island-surface: rgb(6 6 9 / 0.66);
+  --vshu-workspace-surface: rgb(2 2 4 / 0.58);
+  --vshu-sidebar-surface: rgb(6 6 9 / 0.66);
+  --vshu-dock-surface: rgb(7 7 11 / 0.72);
+  --floating-surface: rgb(9 9 14 / 0.82);
+  --dialog-surface: rgb(5 5 8 / 0.9);
 }

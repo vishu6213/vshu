@@ -64,12 +64,12 @@
   & [data-vshu-bots-card] {
     border-radius: var(--vshu-r-lg);
     background-image:
-      radial-gradient(120% 90% at 0% 0%, rgb(139 123 255 / 0.2), transparent 60%),
-      radial-gradient(100% 90% at 100% 100%, rgb(79 216 255 / 0.13), transparent 62%);
+      radial-gradient(120% 90% at 0% 0%, rgb(205 218 238 / 0.2), transparent 60%),
+      radial-gradient(100% 90% at 100% 100%, rgb(140 170 210 / 0.13), transparent 62%);
     box-shadow:
-      inset 0 0 0 1px rgb(154 140 255 / 0.28),
+      inset 0 0 0 1px rgb(215 226 244 / 0.28),
       inset 0 1px 0 rgb(255 255 255 / 0.08),
-      0 14px 30px -18px rgb(139 123 255 / 0.55);
+      0 14px 30px -18px rgb(205 218 238 / 0.55);
   }
 
   /* Beam tabs: flat tabs with a full-width ion beam under the active one. */
@@ -85,8 +85,8 @@
     background-color: transparent;
     background-image: linear-gradient(
       180deg,
-      rgb(139 123 255 / 0.2) 0%,
-      rgb(79 216 255 / 0.05) 70%,
+      rgb(205 218 238 / 0.2) 0%,
+      rgb(140 170 210 / 0.05) 70%,
       transparent 100%
     );
     background-size: auto;
@@ -119,16 +119,16 @@
       box-shadow 200ms ease;
   }
   & .native-chat-composer-card:focus-within {
-    border-color: rgb(154 140 255 / 0.6);
+    border-color: rgb(215 226 244 / 0.6);
     box-shadow:
       var(--vshu-glass-shadow),
-      0 0 0 1px rgb(139 123 255 / 0.22),
+      0 0 0 1px rgb(205 218 238 / 0.22),
       0 0 34px -10px var(--vshu-accent-glow);
   }
 
   /* Buttons: primary is an ion gradient, the rest are squircles. */
   & [data-slot='button'][data-variant='default'] {
-    background-image: linear-gradient(135deg, #8b7bff 0%, #5f8cff 55%, #4fd8ff 130%);
+    background-image: linear-gradient(135deg, #e6ecf6 0%, #b6c4dc 55%, #8ea4c4 130%);
     background-size: 100% 100%;
     background-position: 0 0;
     color: #07060f;
@@ -152,7 +152,7 @@
   & [data-slot='dialog-content']:not(.plugin-security-chrome, .plugin-security-chrome *),
   & [data-slot='command-dialog-content'] {
     border-radius: 18px;
-    border-color: rgb(154 140 255 / 0.22);
+    border-color: rgb(215 226 244 / 0.22);
   }
   &
     :is(
@@ -162,7 +162,7 @@
       [data-slot='select-content']
     ) {
     border-radius: var(--vshu-r-md);
-    border-color: rgb(154 140 255 / 0.2);
+    border-color: rgb(215 226 244 / 0.2);
   }
   & [data-slot='command-item'] {
     border-radius: var(--vshu-r-sm);
@@ -178,8 +178,8 @@
     background-image: linear-gradient(
       90deg,
       transparent 2%,
-      rgb(139 123 255 / 0.55) 30%,
-      rgb(79 216 255 / 0.5) 70%,
+      rgb(205 218 238 / 0.55) 30%,
+      rgb(140 170 210 / 0.5) 70%,
       transparent 98%
     );
     background-size: 100% 1px;
