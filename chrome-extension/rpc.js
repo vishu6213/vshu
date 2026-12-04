@@ -184,7 +184,7 @@ const methods = {
       throw new Error('Missing click target or x,y coordinates')
     }
     await overlay(tab.id, { type: 'vshu_cursor_move', x, y, label, rect })
-    await sleep(340)
+    await sleep(90)
     await overlay(tab.id, { type: 'vshu_cursor_click', x, y, label, rect })
     try {
       await withDebugger(tab.id, (send) => mouseClick(send, x, y))
@@ -210,7 +210,7 @@ const methods = {
         label: 'Typing',
         rect: point.rect
       })
-      await sleep(320)
+      await sleep(80)
       await overlay(tab.id, {
         type: 'vshu_cursor_click',
         x: point.x,

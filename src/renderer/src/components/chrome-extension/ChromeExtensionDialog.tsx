@@ -1,5 +1,6 @@
 import React from 'react'
 import { CheckCircle2, Chrome, FolderOpen, MousePointer2 } from 'lucide-react'
+import { toast } from 'sonner'
 import {
   Dialog,
   DialogContent,
@@ -16,8 +17,8 @@ import {
 import { useChromeExtensionStatus } from './use-chrome-extension-status'
 
 const STEPS = [
-  'Click “Install extension”. Chrome opens its extensions page and the extension folder opens.',
-  'Turn on Developer mode (top right), click “Load unpacked”, pick the opened folder.',
+  'Click “Install extension”. Chrome opens chrome://extensions and copies the folder path to your clipboard.',
+  'Turn on Developer mode (top right), click “Load unpacked”, press Ctrl+V, and select the folder.',
   'Done. It connects by itself; you will see Connected here.'
 ]
 
@@ -71,10 +72,23 @@ export function ChromeExtensionDialog(): React.JSX.Element | null {
           </span>
         </div>
         <div className="flex flex-wrap justify-end gap-2">
-          <Button variant="outline" size="sm" onClick={() => void api.openFolder()}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              void api.openFolder()
+              toast.success('Extension folder path copied')
+            }}
+          >
             <FolderOpen className="size-3.5" /> Open folder
           </Button>
-          <Button size="sm" onClick={() => void api.install()}>
+          <Button
+            size="sm"
+            onClick={() => {
+              void api.install()
+              toast.success('Folder path copied — press Ctrl+V in Load unpacked')
+            }}
+          >
             <Chrome className="size-3.5" /> {connected ? 'Reinstall' : 'Install extension'}
           </Button>
         </div>

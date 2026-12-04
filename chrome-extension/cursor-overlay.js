@@ -124,7 +124,7 @@
     const dist = lastX === null ? 0 : Math.hypot(x - lastX, y - lastY)
     cursorEl.style.setProperty(
       '--vshu-dur',
-      `${Math.round(Math.min(620, Math.max(180, dist * 0.55)))}ms`
+      `${Math.round(Math.min(220, Math.max(80, dist * 0.22)))}ms`
     )
     if (lastX === null) {
       cursorEl.style.transition = 'none'
