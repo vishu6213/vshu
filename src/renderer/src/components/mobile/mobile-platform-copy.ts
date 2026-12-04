@@ -13,8 +13,8 @@ export const VSHU_ANDROID_APK_DOWNLOAD_URL =
 export function getInstallCopy(platform: Platform, t: Translate = translate): InstallCopy {
   return platform === 'ios'
     ? {
-        ctaLabel: t('auto.components.mobile.mobile.platform.copy.iosDownload', 'Get iOS Build'),
-        url: VSHU_MOBILE_RELEASE_URL
+        ctaLabel: t('auto.components.mobile.mobile.platform.copy.comingSoon', 'Coming Soon'),
+        url: '#'
       }
     : {
         ctaLabel: t('auto.components.mobile.mobile.platform.copy.androidDownload', 'Download APK'),

@@ -11,10 +11,7 @@ import {
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import { MobileRelayBetaNotice } from '../../mobile/pairing/MobileRelayBetaNotice'
-import {
-  VSHU_ANDROID_APK_DOWNLOAD_URL,
-  VSHU_MOBILE_RELEASE_URL
-} from '../../mobile/mobile-platform-copy'
+import { VSHU_ANDROID_APK_DOWNLOAD_URL } from '../../mobile/mobile-platform-copy'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 
 export function MobileSettingsPane(): React.JSX.Element {
@@ -22,29 +19,20 @@ export function MobileSettingsPane(): React.JSX.Element {
   const showMobileButton = useAppStore((s) => s.settings?.showMobileButton === true)
   const updateSettings = useAppStore((s) => s.updateSettings)
   const [showDownloadQr, setShowDownloadQr] = useState(false)
-  const [iosQr, setIosQr] = useState<string | null>(null)
   const [androidQr, setAndroidQr] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!showDownloadQr || (iosQr && androidQr)) {
+    if (!showDownloadQr || androidQr) {
       return
     }
     let cancelled = false
-    void Promise.all([
-      QRCodeBrowser.toDataURL(VSHU_MOBILE_RELEASE_URL, {
-        errorCorrectionLevel: 'M',
-        margin: 2,
-        width: 144
-      }),
-      QRCodeBrowser.toDataURL(VSHU_ANDROID_APK_DOWNLOAD_URL, {
-        errorCorrectionLevel: 'M',
-        margin: 2,
-        width: 144
-      })
-    ])
-      .then(([ios, android]) => {
+    void QRCodeBrowser.toDataURL(VSHU_ANDROID_APK_DOWNLOAD_URL, {
+      errorCorrectionLevel: 'M',
+      margin: 2,
+      width: 144
+    })
+      .then((android) => {
         if (!cancelled) {
-          setIosQr(ios)
           setAndroidQr(android)
         }
       })
@@ -55,7 +43,7 @@ export function MobileSettingsPane(): React.JSX.Element {
     return () => {
       cancelled = true
     }
-  }, [showDownloadQr, iosQr, androidQr])
+  }, [showDownloadQr, androidQr])
 
   return (
     <div className="space-y-8">
@@ -77,14 +65,6 @@ export function MobileSettingsPane(): React.JSX.Element {
               )}{' '}
               <button
                 type="button"
-                onClick={(event) => openAppHttpLink(VSHU_MOBILE_RELEASE_URL, { event })}
-                className="cursor-pointer underline underline-offset-2 hover:text-foreground"
-              >
-                {t('auto.components.settings.MobileSettingsPane.iosLabel', 'iOS')}
-              </button>
-              {' · '}
-              <button
-                type="button"
                 // Link the pinned release APK until Android distribution moves to Google Play.
                 onClick={(event) => openAppHttpLink(VSHU_ANDROID_APK_DOWNLOAD_URL, { event })}
                 className="cursor-pointer underline underline-offset-2 hover:text-foreground"
@@ -101,30 +81,25 @@ export function MobileSettingsPane(): React.JSX.Element {
                   ? t('auto.components.settings.MobileSettingsPane.hideDownloadQr', 'Hide QR')
                   : t('auto.components.settings.MobileSettingsPane.showDownloadQr', 'Scan QR')}
               </button>
+              {' · '}
+              <span>
+                {t(
+                  'auto.components.settings.MobileSettingsPane.iosComingSoon',
+                  'iOS (Coming Soon)'
+                )}
+              </span>
               {t('auto.components.settings.MobileSettingsPane.installOutro', ', then pair below.')}
             </p>
-            {showDownloadQr ? (
+            {showDownloadQr && androidQr ? (
               <div className="flex flex-wrap gap-4 pt-2">
-                {iosQr ? (
-                  <div className="flex flex-col items-center gap-1.5 rounded-lg border border-border bg-card p-3">
-                    <img
-                      src={iosQr}
-                      alt="Vshu Mobile iOS download QR"
-                      className="size-32 rounded bg-white p-1"
-                    />
-                    <span className="text-[11px] font-medium text-foreground">iOS</span>
-                  </div>
-                ) : null}
-                {androidQr ? (
-                  <div className="flex flex-col items-center gap-1.5 rounded-lg border border-border bg-card p-3">
-                    <img
-                      src={androidQr}
-                      alt="Vshu Mobile Android APK download QR"
-                      className="size-32 rounded bg-white p-1"
-                    />
-                    <span className="text-[11px] font-medium text-foreground">Android APK</span>
-                  </div>
-                ) : null}
+                <div className="flex flex-col items-center gap-1.5 rounded-lg border border-border bg-card p-3">
+                  <img
+                    src={androidQr}
+                    alt="Vshu Mobile Android APK download QR"
+                    className="size-32 rounded bg-white p-1"
+                  />
+                  <span className="text-[11px] font-medium text-foreground">Android APK</span>
+                </div>
               </div>
             ) : null}
             <MobileRelayBetaNotice />
