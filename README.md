@@ -90,7 +90,7 @@
 - **Obsidian Liquid Glass &amp; 60 FPS Scrolling** — True-black OLED aesthetic with GPU-composited floating glass islands, specular highlights, smooth virtualized chat &amp; settings scrolling, and bundled GitHub/VS Code theme packs.
 - **Built-in Browser &amp; Visual Inspector** — Test `localhost` apps side-by-side with agents, inspect DOM elements visually, and automate browser workflows via `vshu browser`.
 - **Remote Hosts, WSL &amp; Mobile Access** — Work over SSH or WSL seamlessly, connect Vshu Mobile on LAN/Tailscale, and automate worktrees via `vshu.yaml` hooks and scripts.
-- **One-Click In-App Updates** — Check and apply signed-manifest SHA-512 releases directly from **Settings → General**.
+- **One-Click In-App Updates** — Check and apply SHA-512 verified releases directly from **Settings → General**.
 
 ---
 

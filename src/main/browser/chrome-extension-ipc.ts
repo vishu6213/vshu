@@ -29,7 +29,10 @@ function openChromeExtensionsPage(): void {
   const url = 'chrome://extensions'
   const run = (cmd: string, args: string[]): void => {
     try {
-      spawn(cmd, args, { detached: true, stdio: 'ignore' }).unref()
+      const child = spawn(cmd, args, { detached: true, stdio: 'ignore' })
+      // Prevent unhandled async 'error' event if Chrome is not installed on PATH.
+      child.on('error', () => {})
+      child.unref()
     } catch {
       // Chrome may not be installed; the folder still opens so the user can load it elsewhere.
     }

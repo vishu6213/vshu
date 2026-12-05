@@ -108,29 +108,64 @@ export class ChromeExtensionBridge {
       res.end(JSON.stringify({ ok: false, error: 'Not found' }))
     })
 
+    const allowedExtId = process.env.VSHU_CHROME_EXTENSION_ID?.trim()
+    let activeOrigin: string | null = null
+
     const wss = new WebSocketServer({
       server,
       path: '/extension',
       // Only the Chrome extension itself may connect; web pages carry http(s) origins.
-      verifyClient: ({ req }) =>
-        this.hostAllowed(req.headers.host) &&
-        String(req.headers.origin ?? '').startsWith('chrome-extension://')
-    })
-    wss.on('connection', (socket) => {
-      if (this.extensionSocket && this.extensionSocket !== socket) {
-        try {
-          this.extensionSocket.close()
-        } catch {}
+      verifyClient: ({ req }) => {
+        if (!this.hostAllowed(req.headers.host)) {
+          return false
+        }
+        const origin = String(req.headers.origin ?? '')
+        if (!origin.startsWith('chrome-extension://')) {
+          return false
+        }
+        if (allowedExtId && origin !== `chrome-extension://${allowedExtId}`) {
+          return false
+        }
+        // Prevent a different extension from hijacking an already-active extension session.
+        if (this.isExtensionConnected() && activeOrigin && origin !== activeOrigin) {
+          return false
+        }
+        return true
       }
-      this.extensionSocket = socket
+    })
+    wss.on('connection', (socket, req) => {
+      const origin = String(req.headers.origin ?? '')
+      let helloReceived = false
+      const helloTimer = setTimeout(() => {
+        if (!helloReceived) {
+          socket.terminate()
+        }
+      }, 3000)
 
       socket.on('message', (data) => {
         try {
           const msg = JSON.parse(String(data)) as {
+            type?: string
             id?: string
             ok?: boolean
             result?: unknown
             error?: string
+          }
+          if (!helloReceived) {
+            if (msg.type !== 'hello') {
+              socket.terminate()
+              return
+            }
+            helloReceived = true
+            clearTimeout(helloTimer)
+            if (this.extensionSocket && this.extensionSocket !== socket) {
+              try {
+                this.extensionSocket.close()
+              } catch {}
+            }
+            this.extensionSocket = socket
+            activeOrigin = origin
+            return
           }
           if (!msg.id) {
             return
@@ -150,8 +185,10 @@ export class ChromeExtensionBridge {
       })
 
       socket.on('close', () => {
+        clearTimeout(helloTimer)
         if (this.extensionSocket === socket) {
           this.extensionSocket = null
+          activeOrigin = null
         }
       })
     })
@@ -194,12 +231,30 @@ export class ChromeExtensionBridge {
       entry.reject(new Error('Bridge stopped'))
       this.pending.delete(id)
     }
+    if (this.extensionSocket) {
+      try {
+        this.extensionSocket.terminate()
+      } catch {}
+      this.extensionSocket = null
+    }
     if (this.wss) {
-      await new Promise<void>((resolve) => this.wss!.close(() => resolve()))
+      for (const client of this.wss.clients) {
+        try {
+          client.terminate()
+        } catch {}
+      }
+      await Promise.race([
+        new Promise<void>((resolve) => this.wss!.close(() => resolve())),
+        new Promise<void>((resolve) => setTimeout(resolve, 1500))
+      ])
       this.wss = null
     }
     if (this.server) {
-      await new Promise<void>((resolve) => this.server!.close(() => resolve()))
+      this.server.closeAllConnections?.()
+      await Promise.race([
+        new Promise<void>((resolve) => this.server!.close(() => resolve())),
+        new Promise<void>((resolve) => setTimeout(resolve, 1500))
+      ])
       this.server = null
     }
   }

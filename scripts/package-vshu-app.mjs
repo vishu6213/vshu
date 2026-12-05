@@ -208,7 +208,8 @@ const extraResources = [
   ['node_modules/agent-browser/skill-data', 'skill-data'],
   ['native/computer-use-windows/runtime.ps1', 'computer-use-windows/runtime.ps1'],
   ['resources/native-chat-visuals', 'native-chat-visuals'],
-  ['resources/onboarding/feature-wall', 'onboarding/feature-wall']
+  ['resources/onboarding/feature-wall', 'onboarding/feature-wall'],
+  ['chrome-extension', 'chrome-extension']
 ]
 for (const [from, to] of extraResources) {
   const src = path.join(repoRoot, from)
