@@ -104,10 +104,10 @@
     border-top-color: var(--vshu-hairline);
   }
 
-  /* Structured chat tabs float on a deep obsidian smoked-glass canvas synced to the active theme. */
+  /* Structured chat tabs use an opaque canvas so Chromium occludes .vshu-ambient during scroll. */
   & [data-structured-agent-session-overlay-tab-id] [data-native-chat-root] {
-    --chat-pane: transparent;
-    background-color: color-mix(in srgb, var(--chat-canvas) 60%, transparent);
+    --chat-pane: var(--chat-canvas);
+    background-color: var(--chat-canvas);
   }
 
   /* Composer fallback treatment built on in chat.css. */

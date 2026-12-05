@@ -93,7 +93,7 @@ export function NativeChatUserMessageFold({
           className,
           folded &&
             (foldLines === undefined
-              ? 'max-h-44 overflow-hidden mask-b-from-[calc(100%-1.75rem)]'
+              ? 'relative max-h-44 overflow-hidden'
               : // Clamps whole lines, ending the last with an ellipsis, across the text's paragraphs.
                 'overflow-hidden [display:-webkit-box] [-webkit-box-orient:vertical]')
         )}

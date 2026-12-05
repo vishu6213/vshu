@@ -28,7 +28,7 @@ import {
 export default function MobilePage(): React.JSX.Element {
   const [stepIdx, setStepIdx] = useState<StepIndex>(0)
 
-  const [platform, setPlatform] = useState<Platform>('ios')
+  const [platform, setPlatform] = useState<Platform>('android')
 
   const [pairQrDataUrl, setPairQrDataUrl] = useState<string | null>(null)
   const [pairQrSize, setPairQrSize] = useState<number | null>(null)

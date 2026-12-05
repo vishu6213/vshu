@@ -14,7 +14,11 @@ export function useMobileInstallActions(platform: Platform): {
   const mountedRef = useMountedRef()
 
   const openInstallUrl = useCallback((): void => {
-    openAppHttpLink(getInstallCopy(platform).url)
+    const { url } = getInstallCopy(platform)
+    if (!url || url === '#') {
+      return
+    }
+    openAppHttpLink(url)
   }, [platform])
 
   const openAndroidInstallGuide = useCallback((): void => {
@@ -22,8 +26,13 @@ export function useMobileInstallActions(platform: Platform): {
   }, [])
 
   const copyInstallUrl = useCallback(async (): Promise<void> => {
+    const { url } = getInstallCopy(platform)
+    if (!url || url === '#') {
+      toast.info(translate('auto.components.mobile.MobilePage.comingSoonToast', 'Coming soon'))
+      return
+    }
     try {
-      await window.api.ui.writeClipboardText(getInstallCopy(platform).url)
+      await window.api.ui.writeClipboardText(url)
       if (mountedRef.current) {
         toast.success(
           translate('auto.components.mobile.MobilePage.fad833de8d', 'Install link copied')

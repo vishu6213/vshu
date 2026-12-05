@@ -24,13 +24,13 @@ const popoverToneVariants = cva('', {
   variants: {
     tone: {
       default: cn(
-        'overflow-hidden rounded-md border border-floating-border bg-floating-surface text-popover-foreground backdrop-blur-2xl',
+        'overflow-hidden rounded-md border border-floating-border bg-floating-surface text-popover-foreground',
         FLOATING_SHADOW
       ),
       // The callout arrow sits outside the box.
       inverted:
         'overflow-visible rounded-lg bg-foreground p-2.5 text-xs text-background shadow-floating',
-      menu: cn('overflow-hidden backdrop-blur-2xl', MENU_SURFACE_CLASS),
+      menu: cn('overflow-hidden', MENU_SURFACE_CLASS),
       // Opaque floating panel with solid lift and no inner padding, for rich content with sticky headers and scroll fades.
       panel:
         'overflow-hidden rounded-[10px] border border-[rgba(0,0,0,0.22)] bg-[#ffffff] p-0 text-popover-foreground shadow-[0_22px_52px_rgba(0,0,0,0.16),0_5px_14px_rgba(0,0,0,0.08)] dark:border-[rgba(255,255,255,0.22)] dark:bg-[rgb(31,31,35)] dark:shadow-[0_22px_52px_rgba(0,0,0,0.62),0_5px_14px_rgba(0,0,0,0.38)]'

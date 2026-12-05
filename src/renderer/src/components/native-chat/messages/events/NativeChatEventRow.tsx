@@ -123,11 +123,16 @@ export function NativeChatEventDetails({
         ref={body}
         className={cn(
           'flex flex-col gap-1.5 text-sm leading-5 text-chat-foreground [overflow-wrap:anywhere]',
-          !full && 'max-h-[86px] overflow-hidden',
-          !full && cut && '[mask-image:linear-gradient(to_bottom,#000_calc(100%-44px),transparent)]'
+          !full && 'relative max-h-[86px] overflow-hidden'
         )}
       >
         {children}
+        {!full && cut ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-11 bg-linear-to-t from-chat-canvas/90 to-transparent"
+          />
+        ) : null}
       </div>
       {clamp && !findActive && (cut || full) ? (
         <button

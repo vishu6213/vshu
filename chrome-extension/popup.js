@@ -6,7 +6,11 @@ const testCursorBtn = document.getElementById('testCursorBtn')
 
 function refreshStatus() {
   chrome.runtime.sendMessage({ type: 'popup_status' }, (res) => {
-    if (!res) return
+    if (chrome.runtime.lastError || !res) {
+      dot.classList.remove('ok')
+      statusText.textContent = 'Waiting'
+      return
+    }
     portInput.value = String(res.port || 47621)
     if (res.connected) {
       dot.classList.add('ok')

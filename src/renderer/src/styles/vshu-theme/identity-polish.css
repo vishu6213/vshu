@@ -54,9 +54,19 @@
     );
     pointer-events: none;
   }
+  /* Skip heavy avatar filters/shadows inside scrolling Settings sidebar rows. */
   & [data-vshu-bot-avatar] img,
   & [data-vshu-bots-card] img {
     filter: saturate(1.1) contrast(1.05);
+  }
+  & .settings-view-shell > aside [data-vshu-bot-avatar] {
+    box-shadow: none;
+  }
+  & .settings-view-shell > aside [data-vshu-bot-avatar]::after {
+    display: none;
+  }
+  & .settings-view-shell > aside [data-vshu-bot-avatar] img {
+    filter: none;
   }
   & [data-vshu-bots-card] img {
     border-radius: 8px;

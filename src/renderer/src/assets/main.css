@@ -2809,7 +2809,9 @@ html.native-shell .app-layout {
 /* Virtual-list rows outside the viewport (overscan included) pause only endless loops; finite animations still finish. */
 [data-row-offscreen] .animate-spin,
 [data-row-offscreen] .animate-pulse,
-[data-row-offscreen] .shimmer:not(.shimmer-once) {
+[data-row-offscreen] .shimmer:not(.shimmer-once),
+[data-row-offscreen] [data-native-chat-turn-status='active']::before,
+[data-row-offscreen] [data-native-chat-turn-status='active']::after {
   animation-play-state: paused;
 }
 

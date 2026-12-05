@@ -114,7 +114,7 @@ export function WorktreeCardSurface({ card }: { card: WorktreeCardController }):
       style={cardStyle}
     >
       {isDeleting && (
-        <div className="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-background/50 backdrop-blur-[1px]">
+        <div className="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-background/75">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-background px-3 py-1 text-[11px] font-medium text-foreground shadow-sm border border-border/50">
             {!isQueuedForDeletion ? (
               <LoaderCircle className="size-3.5 animate-spin text-muted-foreground" />

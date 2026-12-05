@@ -335,7 +335,10 @@ export function PluginCatalogGroups({
           <PluginListGroup
             key={source.id}
             layout="grid"
-            title={pluginDisplayBranding(source.marketplace?.name ?? source.source.url)}
+            title={pluginDisplayBranding(
+              source.marketplace?.name ??
+                (isBuiltInCatalogUrl(source.source.url) ? 'Vshu Plugins' : source.source.url)
+            )}
             detail={sourceDetail(source, t)}
             aside={
               listedTotal > shown.length && !narrowed

@@ -27,7 +27,11 @@ export function useMobileInstallQr(
     let cancelled = false
     void (async () => {
       try {
-        const dataUrl = await renderQrDataUrl(getInstallCopy(platform).url)
+        const targetUrl = getInstallCopy(platform).url
+        if (!targetUrl || targetUrl === '#') {
+          return
+        }
+        const dataUrl = await renderQrDataUrl(targetUrl)
         if (!cancelled) {
           setInstallQrUrl(dataUrl)
         }

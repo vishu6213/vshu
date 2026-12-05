@@ -36,8 +36,6 @@
     background-repeat: no-repeat;
     background-origin: border-box;
     background-clip: padding-box, padding-box, padding-box, border-box;
-    /* Real frost on one static, non-scrolling capsule (the composer already contains paint). */
-    backdrop-filter: var(--vshu-blur);
     box-shadow:
       0 20px 46px -22px rgb(0 0 0 / 0.92),
       0 0 38px -22px var(--vshu-accent-glow);

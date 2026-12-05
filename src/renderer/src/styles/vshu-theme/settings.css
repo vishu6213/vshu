@@ -21,17 +21,23 @@
     transform: translateZ(0);
   }
 
+  /* Opaque composited scroller for the left settings sidebar too (occludes .vshu-ambient). */
+  & [data-settings-sidebar-scroller] {
+    background-color: var(--worktree-sidebar);
+    contain: layout style paint;
+    transform: translateZ(0);
+    overflow-anchor: none;
+  }
+
   & .settings-view-shell > aside {
-    background-color: var(--vshu-island-surface);
+    background-color: var(--worktree-sidebar);
     border-right-color: var(--vshu-hairline);
   }
 
   & .settings-view-shell > aside p.uppercase {
     width: fit-content;
     font-weight: 600;
-    color: transparent;
-    background-image: var(--vshu-chrome-text);
-    background-clip: text;
+    color: var(--vshu-silver-lo);
   }
 
   & .settings-view-shell > aside button[aria-current='page'] {
